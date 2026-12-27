@@ -21,6 +21,10 @@
 <div class="two"><div class="field"><label for="month">Mês</label><select id="month"></select></div><div class="field"><label for="year">Ano</label><input id="year" type="number" min="2020" max="2100" value="2027"></div></div>
 <div class="field"><label>Cor principal</label><div class="swatches" id="swatches"><button class="swatch active" data-color="#758574" style="background:#758574" aria-label="Verde sálvia"></button><button class="swatch" data-color="#8b7770" style="background:#8b7770" aria-label="Terracota suave"></button><button class="swatch" data-color="#718494" style="background:#718494" aria-label="Azul acinzentado"></button><button class="swatch" data-color="#a18e68" style="background:#a18e68" aria-label="Dourado suave"></button><button class="swatch" data-color="#777783" style="background:#777783" aria-label="Lavanda cinza"></button></div></div>
 <div class="field"><label for="items">Itens (um por linha)</label><textarea id="items" rows="5">Beber água\nLer\nCaminhar\nEstudar\nDescansar</textarea></div>
+<div class="two">
+<div class="field"><label for="fillMode">Preenchimento</label><select id="fillMode"><option value="roomy">Mais espaço para escrever</option><option value="balanced" selected>Equilibrado</option><option value="dense">Mais campos na folha</option></select></div>
+<div class="field"><label for="detailMode">Detalhamento</label><select id="detailMode"><option value="simple">Simples</option><option value="complete" selected>Completo</option></select></div>
+</div>
 <div class="print-settings"><h3>Configuração da folha</h3>
 <div class="two"><div class="field"><label for="pageSize">Tamanho</label><select id="pageSize"><option value="A4">A4</option><option value="A5">A5</option><option value="Letter">Carta (Letter)</option></select></div><div class="field"><label for="orientation">Orientação</label><select id="orientation"><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select></div></div>
 <div class="two"><div class="field"><label for="margin">Margens</label><select id="margin"><option value="compact">Estreitas · 8 mm</option><option value="normal" selected>Normais · 14 mm</option><option value="wide">Largas · 20 mm</option></select></div><div class="field"><label for="density">Espaçamento</label><select id="density"><option value="compact">Compacto</option><option value="normal" selected>Equilibrado</option><option value="airy">Amplo</option></select></div></div>
@@ -55,6 +59,9 @@ function render(){
  const W=dim[0],H=dim[1],margin={compact:8,normal:14,wide:20}[$('margin').value],density={compact:.82,normal:1,airy:1.18}[$('density').value];
  const title=$('title').value||'Sem título',sub=$('subtitle').value,items=$('items').value.split('\\n').map(x=>x.trim()).filter(Boolean),m=+$('month').value,y=+$('year').value||new Date().getFullYear();
  const safe=esc,C=color,ink='#30352f',muted='#858a80',line='#e6e9e3',pale='#f4f6f2',soft='#edf1eb';
+ const fillMode=$('fillMode').value,detailMode=$('detailMode').value;
+ const fillCount={roomy:6,balanced:9,dense:12}[fillMode];
+ const detailExtra=detailMode==='complete';
  let a=[],x=margin,inner=W-margin*2,top=margin;
  const add=t=>a.push(t);
  const tx=(xx,yy,t,sz=3.2,fill=ink,weight=400,anchor='start',family='Arial, sans-serif',spacing=0)=>add('<text x="'+xx+'" y="'+yy+'" font-family="'+family+'" font-size="'+sz+'" fill="'+fill+'" font-weight="'+weight+'" text-anchor="'+anchor+'" letter-spacing="'+spacing+'">'+safe(String(t))+'</text>');
@@ -87,36 +94,36 @@ function render(){
    for(let i=0;i<42;i++){const col=i%7,row=Math.floor(i/7),cx=x+col*gw,cy=gy+headH+row*gh;rect(cx,cy,gw,gh,line,'#fff',.35,.2);const day=i-offset+1;if(day>0&&day<=days){if(col===6)rect(cx+1,cy+1,gw-2,gh-2,'none',pale,.4,0);tx(cx+3,cy+5.1,String(day),2.65,col===6?C:ink,col===6?700:400);}}
    const py=gy+headH+6*gh+8,remaining=contentBottom-py;
    section('PRIORIDADES DO MÊS',py);
-   checkRows(items.slice(0,4),py+5,Math.max(remaining-6,20),{font:2.55});
+   checkRows(items.slice(0,fillMode==='roomy'?3:fillMode==='dense'?6:4),py+5,Math.max(remaining-6,20),{font:2.55});
  } else if(current==='habit'){
    eyebrow('REGISTO DE CONSISTÊNCIA',contentTop);
    tx(W-margin,contentTop,'7 DIAS',2.3,muted,700,'end');
-   const labels=items.slice(0,10),rows=Math.max(labels.length,1),rowH=(avail-19)/rows,nameW=inner*.37,cellW=(inner-nameW)/7,gy=contentTop+9;
+   const labels=items.slice(0,fillMode==='roomy'?6:fillMode==='dense'?10:8),rows=Math.max(labels.length,1),rowH=(avail-19)/rows,nameW=inner*.37,cellW=(inner-nameW)/7,gy=contentTop+9;
    rect(x,gy,inner,7,soft,soft,.8);
    ['S','T','Q','Q','S','S','D'].forEach((d,i)=>tx(x+nameW+cellW*(i+.5),gy+4.7,d,2.3,muted,700,'middle'));
    labels.forEach((v,i)=>{const yy=gy+7+i*rowH;tx(x,yy+rowH*.57,v,2.7,ink,500);for(let j=0;j<7;j++)rect(x+nameW+j*cellW+1,yy+rowH*.22,Math.max(2,cellW-2),Math.min(5.2,rowH*.52),'#cbd4c8','#fff',1,.3);ln(x,yy+rowH,W-margin,yy+rowH,line,.2);});
    const fy=contentBottom-14;section('REFLEXÃO DA SEMANA',fy);ln(x,fy+8,W-margin,fy+8,line,.25);
  } else if(current==='weekly'){
-   eyebrow('SEMANA DE',contentTop);ln(x+19,contentTop-1,x+inner*.58,contentTop-1,'#aeb8ac',.3);
+   eyebrow('SEMANA DE',contentTop);ln(x+19,contentTop-1,x+inner*.58,contentTop-1,'#aeb8ac',.3);if(detailExtra){tx(x,contentTop+5,'FOCO DA SEMANA',2.0,muted,600);ln(x+25,contentTop+4,W-margin,contentTop+4,line,.22);}
    tx(W-margin,contentTop,'PRIORIDADES',2.25,muted,700,'end');
    const days=['SEGUNDA','TERÇA','QUARTA','QUINTA','SEXTA','SÁBADO','DOMINGO'],rh=(avail-8)/7;
    days.forEach((d,i)=>{const yy=contentTop+7+i*rh;rect(x,yy,inner,rh-1.3,'#e8ebe6',i%2===0?'#fff':pale,.8,.22);rect(x,yy,20,rh-1.3,'none',soft,.8,0);tx(x+10,yy+rh*.52,d,2.15,C,700,'middle','Arial, sans-serif',.15);ln(x+24,yy+rh*.52,W-margin-3,yy+rh*.52,line,.22);});
  } else if(current==='check'||current==='goals'){
    eyebrow(current==='goals'?'OBJETIVOS EM FOCO':'LISTA DE AÇÕES',contentTop);
-   const count=Math.min(12,Math.max(8,items.length+3)),labels=Array.from({length:count},(_,i)=>items[i]||'');
+   const count=Math.min(fillCount,Math.max(fillMode==='roomy'?5:fillMode==='dense'?10:8,items.length+ (detailExtra?3:1))),labels=Array.from({length:count},(_,i)=>items[i]||'');
    if(current==='goals'){
      const cardY=contentTop+6,cardH=15;rect(x,cardY,inner,cardH,'#e4e9e2',pale,1,.25);tx(x+4,cardY+5,'OBJETIVO PRINCIPAL',2.1,muted,700,'start','Arial, sans-serif',.25);ln(x+4,cardY+11,W-margin-4,cardY+11,'#cbd4c8',.25);
      const progressY=cardY+cardH+7;tx(x,progressY+2,'PROGRESSO',2.2,C,700);tx(W-margin,progressY+2,'____ / ____',2.2,muted,500,'end');rect(x,progressY+5,inner,2,'#e8ece6','#e8ece6',1,0);rect(x,progressY+5,inner*.34,2,'none',C,1,0);
      section('PASSOS A CONCLUIR',progressY+14);checkRows(labels,progressY+19,Math.max(28,contentBottom-(progressY+19)-19),{font:2.65});
-     const ny=contentBottom-13;section('NOTAS',ny);ln(x,ny+7,W-margin,ny+7,line,.22);
+     const ny=contentBottom-13;section(detailExtra?'NOTAS E APRENDIZAGENS':'NOTAS',ny);ln(x,ny+7,W-margin,ny+7,line,.22);if(detailExtra)ln(x,ny+13,W-margin,ny+13,line,.22);
    } else {
      section('TAREFAS',contentTop+5);checkRows(labels,contentTop+10,avail-20,{font:2.8});
-     const ny=contentBottom-8;tx(x,ny,'CONCLUÍDO EM',2.1,muted,700);ln(x+24,ny-1,W-margin,ny-1,line,.25);
+     const ny=contentBottom-8;tx(x,ny,detailExtra?'CONCLUÍDO EM / OBSERVAÇÕES':'CONCLUÍDO EM',2.1,muted,700);ln(x+(detailExtra?44:24),ny-1,W-margin,ny-1,line,.25);
    }
  } else {
    eyebrow('PÁGINA LIVRE',contentTop);
    tx(W-margin,contentTop,'RASCUNHO',2.2,muted,700,'end');
-   const startY=contentTop+9,rows=27,rh=(avail-12)/rows;
+   const startY=contentTop+9,rows=fillMode==='roomy'?19:fillMode==='dense'?34:27,rh=(avail-12)/rows;
    for(let i=0;i<rows;i++){const yy=startY+(i+1)*rh;ln(x,yy,W-margin,yy,i===0?'#cfd7cc':line,i===0?.35:.2);}
    rect(x,contentBottom-12,inner,9,'#e8ebe6',pale,1,.22);tx(x+3,contentBottom-6.3,'IDEIAS / LEMBRETES',2.05,muted,700,'start','Arial, sans-serif',.25);
  }
@@ -131,7 +138,7 @@ function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt
 ['title','subtitle','items','month','year'].forEach(id=>$(id).addEventListener('input',render));
 const pageSizes={A4:[210,297],A5:[148,210],Letter:[215.9,279.4]};
 function updatePageSettings(){const size=$('pageSize').value,orientation=$('orientation').value,dim=pageSizes[size].slice();if(orientation==='landscape')dim.reverse();const margin={compact:8,normal:14,wide:20}[$('margin').value];const density={compact:0.78,normal:1,airy:1.22}[$('density').value];$('sheet').style.setProperty('--page-ratio',dim[0]+' / '+dim[1]);$('sheet').style.setProperty('--page-width',dim[0]+'mm');$('sheet').style.setProperty('--page-height',dim[1]+'mm');$('sheet').style.setProperty('--page-margin',margin+'mm');$('sheet').style.setProperty('--density',density);$('pageLabel').textContent=size+' · '+(orientation==='portrait'?'Vertical':'Horizontal');$('pageRules').textContent='@page { size: '+size+' '+orientation+'; margin: 0; }';}
-['pageSize','orientation','margin','density'].forEach(id=>$(id).addEventListener('change',()=>{updatePageSettings();render()}));$('swatches').querySelectorAll('button').forEach(b=>b.onclick=()=>{color=b.dataset.color;$('swatches').querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()});
+['pageSize','orientation','margin','density','fillMode','detailMode'].forEach(id=>$(id).addEventListener('change',()=>{updatePageSettings();render()}));$('swatches').querySelectorAll('button').forEach(b=>b.onclick=()=>{color=b.dataset.color;$('swatches').querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()});
 function svgSource(){return $('svgStage').innerHTML}
 function saveBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
 $('downloadSvg').onclick=()=>saveBlob(new Blob([svgSource()],{type:'image/svg+xml;charset=utf-8'}),'paper-creators-folha.svg');
