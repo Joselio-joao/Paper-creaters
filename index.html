@@ -19,8 +19,30 @@
 <div class="field"><label for="title">Título</label><input id="title" value="O meu plano mensal" maxlength="48"></div>
 <div class="field"><label for="subtitle">Subtítulo</label><input id="subtitle" value="Pequenos passos, grandes conquistas" maxlength="70"></div>
 <div class="two"><div class="field"><label for="month">Mês</label><select id="month"></select></div><div class="field"><label for="year">Ano</label><input id="year" type="number" min="2020" max="2100" value="2027"></div></div>
-<div class="field"><label>Cor principal</label><div class="swatches" id="swatches"><button class="swatch active" data-color="#758574" style="background:#758574" aria-label="Verde sálvia"></button><button class="swatch" data-color="#8b7770" style="background:#8b7770" aria-label="Terracota suave"></button><button class="swatch" data-color="#718494" style="background:#718494" aria-label="Azul acinzentado"></button><button class="swatch" data-color="#a18e68" style="background:#a18e68" aria-label="Dourado suave"></button><button class="swatch" data-color="#777783" style="background:#777783" aria-label="Lavanda cinza"></button></div></div>
-<div class="field"><label for="items">Itens (um por linha)</label><textarea id="items" rows="5">Beber água\nLer\nCaminhar\nEstudar\nDescansar</textarea></div>
+<div class="field"><label>Cor principal</label><div class="swatches" id="swatches">
+<button class="swatch active" data-color="#758574" style="background:#758574" aria-label="Verde sálvia"></button>
+<button class="swatch" data-color="#8b7770" style="background:#8b7770" aria-label="Terracota suave"></button>
+<button class="swatch" data-color="#718494" style="background:#718494" aria-label="Azul acinzentado"></button>
+<button class="swatch" data-color="#a18e68" style="background:#a18e68" aria-label="Dourado suave"></button>
+<button class="swatch" data-color="#777783" style="background:#777783" aria-label="Lavanda cinza"></button>
+<button class="swatch" data-color="#9a817d" style="background:#9a817d" aria-label="Rosa antigo"></button>
+<button class="swatch" data-color="#71877f" style="background:#71877f" aria-label="Verde eucalipto"></button>
+<button class="swatch" data-color="#8b806d" style="background:#8b806d" aria-label="Areia"></button>
+<button class="swatch" data-color="#667b8a" style="background:#667b8a" aria-label="Azul ardósia"></button>
+<button class="swatch" data-color="#927f99" style="background:#927f99" aria-label="Malva"></button>
+<button class="swatch" data-color="#9a8064" style="background:#9a8064" aria-label="Caramelo suave"></button>
+<button class="swatch" data-color="#7e898c" style="background:#7e898c" aria-label="Cinza azulado"></button>
+<button class="swatch" data-color="#9a9277" style="background:#9a9277" aria-label="Oliva claro"></button>
+<button class="swatch" data-color="#a17f75" style="background:#a17f75" aria-label="Argila"></button>
+</div></div>
+<div class="field"><label for="items">Palavras e itens (um por linha)</label>
+<select id="wordPresets" aria-label="Sugestões de palavras" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:9px 10px;background:white;color:var(--ink);margin-bottom:7px">
+<option value="">Adicionar sugestões à lista…</option>
+<option value="tarefas">Tarefas do dia</option><option value="habitos">Hábitos pessoais</option><option value="estudo">Estudo e aprendizagem</option><option value="objetivos">Objetivos e metas</option><option value="bemestar">Bem-estar e rotina</option><option value="compras">Lista de compras</option><option value="projetos">Projetos e ideias</option>
+</select>
+<textarea id="items" rows="5">Beber água\nLer\nCaminhar\nEstudar\nDescansar</textarea>
+<p style="font-size:10px;color:#85877e;margin:3px 0 0">Escolhe um conjunto para acrescentar palavras. Também podes editar ou escrever as tuas próprias palavras.</p>
+</div>
 <div class="two">
 <div class="field"><label for="fillMode">Preenchimento</label><select id="fillMode"><option value="roomy">Mais espaço para escrever</option><option value="balanced" selected>Equilibrado</option><option value="dense">Mais campos na folha</option></select></div>
 <div class="field"><label for="detailMode">Detalhamento</label><select id="detailMode"><option value="simple">Simples</option><option value="complete" selected>Completo</option></select></div>
@@ -135,6 +157,8 @@ function render(){
  $('svgStage').innerHTML=svg;
 }
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const wordSets={tarefas:['Tarefa importante','Tarefa urgente','Tarefa concluída','Próxima tarefa','Lembrete'],habitos:['Beber água','Ler','Caminhar','Estudar','Descansar','Organizar'],estudo:['Ler matéria','Fazer apontamentos','Rever conteúdos','Resolver exercícios','Preparar avaliação'],objetivos:['Objetivo principal','Pequeno passo','Prazo','Progresso','Próxima ação'],bemestar:['Beber água','Fazer uma pausa','Dormir bem','Movimentar o corpo','Tempo pessoal'],compras:['Frutas e legumes','Alimentos','Produtos de higiene','Material escolar','Outros'],projetos:['Ideia','Objetivo','Etapas','Prazo','Notas']};
+$('wordPresets').addEventListener('change',()=>{const key=$('wordPresets').value;if(!key)return;const existing=$('items').value.trim();const additions=wordSets[key].join('\\n');$('items').value=existing?existing+'\\n'+additions:additions;$('wordPresets').value='';render()});
 ['title','subtitle','items','month','year'].forEach(id=>$(id).addEventListener('input',render));
 const pageSizes={A4:[210,297],A5:[148,210],Letter:[215.9,279.4]};
 function updatePageSettings(){const size=$('pageSize').value,orientation=$('orientation').value,dim=pageSizes[size].slice();if(orientation==='landscape')dim.reverse();const margin={compact:8,normal:14,wide:20}[$('margin').value];const density={compact:0.78,normal:1,airy:1.22}[$('density').value];$('sheet').style.setProperty('--page-ratio',dim[0]+' / '+dim[1]);$('sheet').style.setProperty('--page-width',dim[0]+'mm');$('sheet').style.setProperty('--page-height',dim[1]+'mm');$('sheet').style.setProperty('--page-margin',margin+'mm');$('sheet').style.setProperty('--density',density);$('pageLabel').textContent=size+' · '+(orientation==='portrait'?'Vertical':'Horizontal');$('pageRules').textContent='@page { size: '+size+' '+orientation+'; margin: 0; }';}
