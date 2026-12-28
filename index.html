@@ -176,6 +176,7 @@ const defs=[
 ];
 let current='calendar',color='#5A4FCF',wordEdits={},selectedWord=null;
 const $=id=>document.getElementById(id);
+$('patternSettings').style.display='none';
 monthNames.forEach((m,i)=>$('month').add(new Option(m,i)));
 $('month').value=new Date().getMonth();$('year').value=new Date().getFullYear();
 function renderTemplates(cat='todos'){ $('templates').innerHTML='';defs.filter(d=>cat==='todos'||d.cat===cat).forEach(d=>{const b=document.createElement('button');b.className='template'+(d.id===current?' active':'');b.innerHTML='<div class="thumb">'+({calendar:'▦','photo-month':'▧','photo-card':'▣','photo-wave':'◒','annual-photo':'▦',habit:'▤',weekly:'▥',check:'☷',goals:'◷',notes:'✎',daily:'◷',meal:'▦',budget:'≡',reading:'▤',project:'▥',study:'▧',travel:'⌖',cleaning:'☷',event:'◇',contacts:'≡',lined:'▤',graph:'▦',dotgrid:'⠿',blank:'□',cornell:'▥',handwriting:'✎',music:'♫',guitar:'♬',mathgrid:'▦'}[d.id])+'</div><strong>'+d.name+'</strong><small>'+d.desc+'</small>';b.onclick=()=>choose(d.id);$('templates').append(b)})}
@@ -237,7 +238,7 @@ function render(){
    const count=Math.max(1,Math.floor((endY-startY)/spacing));
    if(current==='lined'){
      for(let yy=startY;yy<=endY;yy+=spacing)ln(x,yy,W-margin,yy,lineColor,lineWidth);
-     if($('showMarginLine')?.checked)ln(x+10,startY,W-margin,endY*0+startY,'#d66b6b',.35);
+     if($('showMarginLine')?.checked)ln(x+10,startY,x+10,endY,'#d66b6b',.35);
    }else if(current==='graph'||current==='mathgrid'){
      const step=current==='mathgrid'?spacing*.5:spacing;
      for(let xx=x;xx<=W-margin;xx+=step)ln(xx,startY,xx,endY,lineColor,lineWidth);
