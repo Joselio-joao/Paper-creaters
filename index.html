@@ -23,6 +23,20 @@
 .preview-head h2{font-size:14px}
 @media(min-width:1151px){.preview-panel{min-width:0}.paper-wrap{min-height:calc(100vh - 190px)}}
 @media(max-width:650px){.preview-panel{position:static}.paper-wrap{min-height:0;padding:10px}.panel h2{margin-bottom:12px}}
+
+/* Ferramentas de edição direta */
+.swatches{gap:10px}
+.swatch{width:29px;height:29px;border-radius:7px;outline:1px solid #d5d4ce}
+.swatch.active{outline:2px solid #242820;transform:scale(1.08)}
+.text-tools{padding:14px;background:#f0f1ec;border:1px solid #d9ddd3;border-radius:7px}
+.text-tools h3{margin:0 0 4px;font-size:12px}
+.text-tools p{font-size:10px;color:#70756c;margin:0 0 10px}
+.text-tools .field{margin-bottom:8px}
+.text-tools textarea{min-height:54px}
+.text-tools input[type=color]{height:39px;padding:4px}
+#svgStage text[data-word-index]{cursor:pointer}
+#svgStage text[data-word-index]:hover{filter:drop-shadow(0 0 1px #e63946)}
+#svgStage text.selected-word{paint-order:stroke;stroke:#e63946;stroke-width:.7px;stroke-dasharray:1 1}
 </style><style id="pageRules">@page { size: A4 portrait; margin: 0; }</style></head>
 <body>
 <header class="top"><div class="brand">paper <span>creators</span></div><div class="topnote">O teu espaço para criar. O teu espaço para imprimir.</div></header>
@@ -34,22 +48,40 @@
 <div class="field"><label for="title">Título</label><input id="title" value="O meu plano mensal" maxlength="48"></div>
 <div class="field"><label for="subtitle">Subtítulo</label><input id="subtitle" value="Pequenos passos, grandes conquistas" maxlength="70"></div>
 <div class="two"><div class="field"><label for="month">Mês</label><select id="month"></select></div><div class="field"><label for="year">Ano</label><input id="year" type="number" min="2020" max="2100" value="2027"></div></div>
-<div class="field"><label>Cor principal</label><div class="swatches" id="swatches">
-<button class="swatch active" data-color="#758574" style="background:#758574" aria-label="Verde sálvia"></button>
-<button class="swatch" data-color="#8b7770" style="background:#8b7770" aria-label="Terracota suave"></button>
-<button class="swatch" data-color="#718494" style="background:#718494" aria-label="Azul acinzentado"></button>
-<button class="swatch" data-color="#a18e68" style="background:#a18e68" aria-label="Dourado suave"></button>
-<button class="swatch" data-color="#777783" style="background:#777783" aria-label="Lavanda cinza"></button>
-<button class="swatch" data-color="#9a817d" style="background:#9a817d" aria-label="Rosa antigo"></button>
-<button class="swatch" data-color="#71877f" style="background:#71877f" aria-label="Verde eucalipto"></button>
-<button class="swatch" data-color="#8b806d" style="background:#8b806d" aria-label="Areia"></button>
-<button class="swatch" data-color="#667b8a" style="background:#667b8a" aria-label="Azul ardósia"></button>
-<button class="swatch" data-color="#927f99" style="background:#927f99" aria-label="Malva"></button>
-<button class="swatch" data-color="#9a8064" style="background:#9a8064" aria-label="Caramelo suave"></button>
-<button class="swatch" data-color="#7e898c" style="background:#7e898c" aria-label="Cinza azulado"></button>
-<button class="swatch" data-color="#9a9277" style="background:#9a9277" aria-label="Oliva claro"></button>
-<button class="swatch" data-color="#a17f75" style="background:#a17f75" aria-label="Argila"></button>
-</div></div>
+<div class="field"><label>Paleta de cores</label><div class="swatches" id="swatches">
+<button class="swatch" data-color="#E63946" style="background:#E63946" aria-label="Cor 1"></button>
+<button class="swatch" data-color="#F15BB5" style="background:#F15BB5" aria-label="Cor 2"></button>
+<button class="swatch" data-color="#9B5DE5" style="background:#9B5DE5" aria-label="Cor 3"></button>
+<button class="swatch active" data-color="#5A4FCF" style="background:#5A4FCF" aria-label="Cor 4"></button>
+<button class="swatch" data-color="#4361EE" style="background:#4361EE" aria-label="Cor 5"></button>
+<button class="swatch" data-color="#00A6FB" style="background:#00A6FB" aria-label="Cor 6"></button>
+<button class="swatch" data-color="#00B4D8" style="background:#00B4D8" aria-label="Cor 7"></button>
+<button class="swatch" data-color="#00A896" style="background:#00A896" aria-label="Cor 8"></button>
+<button class="swatch" data-color="#2A9D8F" style="background:#2A9D8F" aria-label="Cor 9"></button>
+<button class="swatch" data-color="#55A630" style="background:#55A630" aria-label="Cor 10"></button>
+<button class="swatch" data-color="#8AC926" style="background:#8AC926" aria-label="Cor 11"></button>
+<button class="swatch" data-color="#D4A017" style="background:#D4A017" aria-label="Cor 12"></button>
+<button class="swatch" data-color="#F77F00" style="background:#F77F00" aria-label="Cor 13"></button>
+<button class="swatch" data-color="#F3722C" style="background:#F3722C" aria-label="Cor 14"></button>
+<button class="swatch" data-color="#BC6C25" style="background:#BC6C25" aria-label="Cor 15"></button>
+<button class="swatch" data-color="#8D5A97" style="background:#8D5A97" aria-label="Cor 16"></button>
+<button class="swatch" data-color="#C44569" style="background:#C44569" aria-label="Cor 17"></button>
+<button class="swatch" data-color="#344E41" style="background:#344E41" aria-label="Cor 18"></button>
+</div><p style="font-size:10px;color:#777;margin:4px 0 0">Cores distintas para dar identidade a cada folha.</p></div><div class="text-tools" id="textTools">
+<h3>Editar texto da folha</h3>
+<p id="textHint">Seleciona qualquer texto na pré-visualização para o personalizar.</p>
+<div class="field"><label for="wordText">Conteúdo</label><textarea id="wordText" rows="2" placeholder="Seleciona um texto na folha"></textarea></div>
+<div class="two">
+<div class="field"><label for="wordSize">Tamanho</label><input id="wordSize" type="number" min="1" max="18" step=".2" value="2.8"></div>
+<div class="field"><label for="wordColor">Cor do texto</label><input id="wordColor" type="color" value="#30352f"></div>
+</div>
+<div class="two">
+<div class="field"><label for="wordWeight">Espessura</label><select id="wordWeight"><option value="400">Normal</option><option value="500">Médio</option><option value="600">Semi-negrito</option><option value="700">Negrito</option></select></div>
+<div class="field"><label for="wordAlign">Alinhamento</label><select id="wordAlign"><option value="start">Esquerda</option><option value="middle">Centro</option><option value="end">Direita</option></select></div>
+</div>
+<div class="field"><label for="wordFont">Tipo de letra</label><select id="wordFont"><option value="Arial, sans-serif">Moderna</option><option value="Georgia, serif">Clássica</option><option value="Verdana, sans-serif">Limpa</option><option value="Courier New, monospace">Monoespaçada</option></select></div>
+<button class="btn primary" id="applyWord" type="button">Aplicar alterações</button>
+</div>
 <div class="field"><label for="items">Palavras e itens (um por linha)</label>
 <select id="wordPresets" aria-label="Sugestões de palavras" style="width:100%;border:1px solid var(--line);border-radius:5px;padding:9px 10px;background:white;color:var(--ink);margin-bottom:7px">
 <option value="">Adicionar sugestões à lista…</option>
@@ -92,7 +124,7 @@ const defs=[
 {id:'event',name:'Planeador de evento',desc:'Organiza um evento',cat:'planejar',title:'O meu evento',sub:'Preparar cada detalhe'},
 {id:'contacts',name:'Lista de contactos',desc:'Regista pessoas e dados',cat:'organizar',title:'Os meus contactos',sub:'Informações importantes'}
 ];
-let current='calendar',color='#758574',wordEdits={};
+let current='calendar',color='#5A4FCF',wordEdits={},selectedWord=null;
 const $=id=>document.getElementById(id);
 monthNames.forEach((m,i)=>$('month').add(new Option(m,i)));
 $('month').value=new Date().getMonth();$('year').value=new Date().getFullYear();
@@ -112,7 +144,7 @@ function render(){
  let a=[],x=margin,inner=W-margin*2,top=margin;
  const add=t=>a.push(t);
  let wordIndex=0;
- const tx=(xx,yy,t,sz=3.2,fill=ink,weight=400,anchor='start',family='Arial, sans-serif',spacing=0)=>{const key=wordIndex++,shown=Object.prototype.hasOwnProperty.call(wordEdits,key)?wordEdits[key]:String(t);add('<text data-word-index="'+key+'" x="'+xx+'" y="'+yy+'" font-family="'+family+'" font-size="'+sz+'" fill="'+fill+'" font-weight="'+weight+'" text-anchor="'+anchor+'" letter-spacing="'+spacing+'" style="cursor:pointer">'+safe(String(shown))+'</text>');};
+ const tx=(xx,yy,t,sz=3.2,fill=ink,weight=400,anchor='start',family='Arial, sans-serif',spacing=0)=>{const key=wordIndex++,edit=wordEdits[key]||{},shown=edit.text!==undefined?edit.text:String(t),fs=edit.size||sz,fc=edit.color||fill,fw=edit.weight||weight,fa=edit.anchor||anchor,ff=edit.family||family;add('<text data-word-index="'+key+'" x="'+xx+'" y="'+yy+'" font-family="'+ff+'" font-size="'+fs+'" fill="'+fc+'" font-weight="'+fw+'" text-anchor="'+fa+'" letter-spacing="'+spacing+'" class="'+(selectedWord===key?'selected-word':'')+'">'+safe(String(shown))+'</text>');};
  const ln=(x1,y1,x2,y2,stroke=line,sw=.38)=>add('<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>');
  const rect=(xx,yy,w,h,stroke=line,fill='none',r=0,sw=.38)=>add('<rect x="'+xx+'" y="'+yy+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>');
  const dot=(cx,cy,r,fill)=>add('<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'"/>');
@@ -243,6 +275,8 @@ function svgSource(){return $('svgStage').innerHTML}
 function saveBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
 $('downloadSvg').onclick=()=>saveBlob(new Blob([svgSource()],{type:'image/svg+xml;charset=utf-8'}),'paper-creators-folha.svg');
 $('downloadPng').onclick=()=>{const src=svgSource(),url=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'})),img=new Image();img.onload=()=>{const size=$('pageSize').value,ori=$('orientation').value,dim=pageSizes[size].slice();if(ori==='landscape')dim.reverse();const canvas=document.createElement('canvas');canvas.width=Math.round(dim[0]/25.4*300);canvas.height=Math.round(dim[1]/25.4*300);const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);canvas.toBlob(b=>{if(b)saveBlob(b,'paper-creators-folha.png');URL.revokeObjectURL(url)},'image/png')};img.onerror=()=>URL.revokeObjectURL(url);img.src=url};
-$('svgStage').addEventListener('click',e=>{const target=e.target.closest('text[data-word-index]');if(!target)return;const key=Number(target.dataset.wordIndex),oldText=target.textContent;const next=window.prompt('Editar este texto da folha:',oldText);if(next===null)return;wordEdits[key]=next;render()});
+function loadWordEditor(key){selectedWord=key;const item=wordEdits[key]||{};const node=$('svgStage').querySelector('text[data-word-index="'+key+'"]');if(!node)return;$('wordText').value=item.text!==undefined?item.text:node.textContent;$('wordSize').value=item.size||node.getAttribute('font-size');$('wordColor').value=item.color||node.getAttribute('fill');$('wordWeight').value=item.weight||node.getAttribute('font-weight');$('wordAlign').value=item.anchor||node.getAttribute('text-anchor');$('wordFont').value=item.family||node.getAttribute('font-family');$('textHint').textContent='Texto selecionado. Altera o conteúdo e o estilo e aplica.';render();}
+$('svgStage').addEventListener('click',e=>{const target=e.target.closest('text[data-word-index]');if(!target)return;loadWordEditor(Number(target.dataset.wordIndex));});
+$('applyWord').addEventListener('click',()=>{if(selectedWord===null)return;wordEdits[selectedWord]={text:$('wordText').value,size:Math.max(1,Math.min(18,Number($('wordSize').value)||2.8)),color:$('wordColor').value,weight:$('wordWeight').value,anchor:$('wordAlign').value,family:$('wordFont').value};render();$('textHint').textContent='Alterações aplicadas. Podes selecionar outro texto.';});
 $('print').onclick=()=>{updatePageSettings();window.print()};$('reset').onclick=()=>choose(current);renderTemplates();render();
 </script></body></html>
