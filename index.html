@@ -28,7 +28,7 @@
 .swatches{gap:10px}
 .swatch{width:29px;height:29px;border-radius:7px;outline:1px solid #d5d4ce}
 .swatch.active{outline:2px solid #242820;transform:scale(1.08)}
-.old-palette{margin:10px 0 4px;font-size:11px;color:#555}.old-palette summary{cursor:pointer;font-weight:650;padding:7px 0}.old-swatches{padding:8px 0}.type-scale-tools{padding:14px;background:#f7f5ff;border:1px solid #ded8f4;border-radius:7px}.type-scale-tools h3{margin:0 0 4px;font-size:12px}.type-scale-tools p{font-size:10px;color:#70756c;margin:0 0 10px}.type-scale-tools .field{margin-bottom:9px}.type-scale-tools label{display:flex;justify-content:space-between;gap:8px}.type-scale-tools output{font-variant-numeric:tabular-nums;font-weight:700;color:#5A4FCF}.type-scale-tools input[type=range]{padding:0;accent-color:#5A4FCF}.text-tools{padding:14px;background:#f0f1ec;border:1px solid #d9ddd3;border-radius:7px}
+.editor #designVariant{font-weight:650}.editor #designVariant:focus{border-color:var(--accent)}.old-palette{margin:10px 0 4px;font-size:11px;color:#555}.old-palette summary{cursor:pointer;font-weight:650;padding:7px 0}.old-swatches{padding:8px 0}.type-scale-tools{padding:14px;background:#f7f5ff;border:1px solid #ded8f4;border-radius:7px}.type-scale-tools h3{margin:0 0 4px;font-size:12px}.type-scale-tools p{font-size:10px;color:#70756c;margin:0 0 10px}.type-scale-tools .field{margin-bottom:9px}.type-scale-tools label{display:flex;justify-content:space-between;gap:8px}.type-scale-tools output{font-variant-numeric:tabular-nums;font-weight:700;color:#5A4FCF}.type-scale-tools input[type=range]{padding:0;accent-color:#5A4FCF}.text-tools{padding:14px;background:#f0f1ec;border:1px solid #d9ddd3;border-radius:7px}
 .text-tools h3{margin:0 0 4px;font-size:12px}
 .text-tools p{font-size:10px;color:#70756c;margin:0 0 10px}
 .text-tools .field{margin-bottom:8px}
@@ -47,6 +47,7 @@
 <section class="panel editor-panel"><h2>Personalizar criação</h2><div class="editor">
 <div class="field"><label for="title">Título</label><input id="title" value="O meu plano mensal" maxlength="48"></div>
 <div class="field"><label for="subtitle">Subtítulo</label><input id="subtitle" value="Pequenos passos, grandes conquistas" maxlength="70"></div>
+<div class="field"><label for="designVariant">Variação visual do modelo</label><select id="designVariant"><option value="editorial">01 · Editorial organizado</option><option value="colorblock">02 · Blocos criativos</option><option value="soft">03 · Minimalista suave</option></select><p style="font-size:10px;color:#777;margin:0">Cada um dos 16 modelos tem estas três composições visuais.</p></div>
 <div class="two"><div class="field"><label for="month">Mês</label><select id="month"></select></div><div class="field"><label for="year">Ano</label><input id="year" type="number" min="2020" max="2100" value="2027"></div></div>
 <div class="field"><label>Paleta de cores</label><div class="swatches" id="swatches">
 <button class="swatch" data-color="#E63946" style="background:#E63946" aria-label="Cor 1"></button>
@@ -172,16 +173,33 @@ function render(){
  const ln=(x1,y1,x2,y2,stroke=line,sw=.38)=>add('<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>');
  const rect=(xx,yy,w,h,stroke=line,fill='none',r=0,sw=.38)=>add('<rect x="'+xx+'" y="'+yy+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>');
  const dot=(cx,cy,r,fill)=>add('<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'"/>');
- const eyebrow=(t,yy)=>{rect(x,yy-3.2,inner,5.4,'none',pale,.7,0);rect(x,yy-3.2,1.1,5.4,'none',C,.4,0);tx(x+3,yy,t.toUpperCase(),2.35,C,700,'start','Arial, sans-serif',.6);};
- const section=(t,yy)=>{rect(x,yy-3.1,inner,5.2,'none',soft,.65,0);rect(x,yy-3.1,1.05,5.2,'none',C,.35,0);tx(x+3,yy,t.toUpperCase(),2.45,C,700,'start','Arial, sans-serif',.5);};
+ const eyebrow=(t,yy)=>{const band=visual==='colorblock'?'none':pale;rect(x,yy-3.2,inner,5.4,'none',band,.7,0);if(visual!=='colorblock')rect(x,yy-3.2,1.1,5.4,'none',C,.4,0);tx(x+3,yy,t.toUpperCase(),2.35,visual==='colorblock'?'#ffffff':C,700,'start','Arial, sans-serif',.6);};
+ const section=(t,yy)=>{if(visual==='colorblock'){rect(x,yy-3.1,inner,5.2,'none','#f1effb',.65,0);rect(x,yy-3.1,1.05,5.2,'none',C,.35,0);}else if(visual==='soft'){rect(x,yy-3.1,inner,5.2,'none','#faf9fc',.65,0);rect(x,yy-3.1,inner,0.35,'none',C,.2,0);}else{rect(x,yy-3.1,inner,5.2,'none',soft,.65,0);rect(x,yy-3.1,1.05,5.2,'none',C,.35,0);}tx(x+3,yy,t.toUpperCase(),2.45,C,700,'start','Arial, sans-serif',.5);};
  const headerLabel=({calendar:'PLANEAMENTO MENSAL',habit:'ACOMPANHAMENTO DE HÁBITOS',weekly:'PLANEAMENTO SEMANAL',check:'ORGANIZAÇÃO PESSOAL',goals:'OBJETIVOS E PROGRESSO',notes:'ESPAÇO DE CRIAÇÃO',daily:'PLANEAMENTO DIÁRIO',meal:'PLANEAMENTO DE REFEIÇÕES',budget:'CONTROLO FINANCEIRO',reading:'REGISTO DE LEITURA',project:'PLANEAMENTO DE PROJETO',study:'PLANEAMENTO DE ESTUDO',travel:'PLANEAMENTO DE VIAGEM',cleaning:'ORGANIZAÇÃO DA CASA',event:'ORGANIZAÇÃO DE EVENTO',contacts:'REGISTO DE CONTACTOS'})[current];
+ // Três composições visuais aplicáveis a todos os modelos.
+ const visual=$('designVariant').value;
+ if(visual==='colorblock'){
+   rect(0,0,W,H,'none','#fff',0,0);
+   rect(x,top,inner,32,'none',C,2,0);
+   rect(x+3,top+3,inner-6,1,'none','#ffffff99',0,0);
+ } else if(visual==='soft'){
+   rect(0,0,W,H,'none','#fff',0,0);
+   rect(x,top,inner,32,'none','#f5f2fb',1.8,0);
+   rect(x,top,2.2,32,'none',C,1,0);
+   rect(W-margin-7,top+4,7,7,'none',C,3,0);
+   rect(W-margin-5.2,top+5.8,3.4,3.4,'none','#fff',2,0);
+ }
  // Identidade editorial comum a todos os modelos.
  rect(x,top,inner,1.15,C,C,0);
  eyebrow(headerLabel,top+7);
- tx(W-margin,top+7,'PAPER / 01',2.1,muted,600,'end','Arial, sans-serif',.3);
- tx(x,top+19,title,7.2,C,400,'start','Georgia, serif');
- tx(x,top+25,sub,2.7,muted);
- ln(x,top+30,W-margin,top+30,line,.3);
+ tx(W-margin,top+7,'PAPER / 01',2.1,visual==='colorblock'?'#ffffff':muted,600,'end','Arial, sans-serif',.3);
+ tx(x,top+19,title,7.2,visual==='colorblock'?'#ffffff':C,400,'start','Georgia, serif');
+ tx(x,top+25,sub,2.7,visual==='colorblock'?'#ffffff':muted);
+ ln(x,top+30,W-margin,top+30,visual==='colorblock'?'#ffffff88':line,.3);
+ if(visual==='colorblock'){
+   // Contraste branco no cabeçalho preenchido.
+   a=a.map(mark=>mark);
+ }
  const contentTop=top+38,contentBottom=H-margin-8,avail=contentBottom-contentTop;
  const checkRows=(labels,yy,height,opts={})=>{
    const n=Math.max(labels.length,1),rh=height/n,box=opts.box||3.2;
@@ -295,6 +313,7 @@ $('wordPresets').addEventListener('change',()=>{const key=$('wordPresets').value
 const pageSizes={A4:[210,297],A5:[148,210],Letter:[215.9,279.4]};
 function updatePageSettings(){const size=$('pageSize').value,orientation=$('orientation').value,dim=pageSizes[size].slice();if(orientation==='landscape')dim.reverse();const margin={compact:8,normal:14,wide:20}[$('margin').value];const density={compact:0.78,normal:1,airy:1.22}[$('density').value];$('sheet').style.setProperty('--page-ratio',dim[0]+' / '+dim[1]);$('sheet').style.setProperty('--page-width',dim[0]+'mm');$('sheet').style.setProperty('--page-height',dim[1]+'mm');$('sheet').style.setProperty('--page-margin',margin+'mm');$('sheet').style.setProperty('--density',density);$('pageLabel').textContent=size+' · '+(orientation==='portrait'?'Vertical':'Horizontal');$('pageRules').textContent='@page { size: '+size+' '+orientation+'; margin: 0; }';}
 ['pageSize','orientation','margin','density','fillMode','detailMode'].forEach(id=>$(id).addEventListener('change',()=>{updatePageSettings();render()}));
+$('designVariant').addEventListener('change',()=>{wordEdits={};selectedWord=null;render()});
 ['scaleTitle','scaleBody','scaleDetail','scaleList'].forEach(id=>$(id).addEventListener('input',()=>{ $(id+'Out').textContent=$(id).value+'%';render(); }));
 $('swatches').querySelectorAll('button').forEach(b=>b.onclick=()=>{color=b.dataset.color;$('swatches').querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()});
 function svgSource(){return $('svgStage').innerHTML}
