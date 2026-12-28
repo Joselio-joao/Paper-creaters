@@ -37,6 +37,8 @@
 #svgStage text[data-word-index]{cursor:pointer}
 #svgStage text[data-word-index]:hover{filter:drop-shadow(0 0 1px #e63946)}
 #svgStage text.selected-word{paint-order:stroke;stroke:#e63946;stroke-width:.7px;stroke-dasharray:1 1}
+/* Regras consistentes para texto, blocos e linhas */
+.design-rules{margin-top:11px;padding-top:9px;border-top:1px solid #e5e3ed;color:#62665f;font-size:10px;line-height:1.55}.design-rules strong{display:block;color:#34382f;font-size:11px;margin-bottom:4px}.design-rules ul{margin:0;padding-left:16px}.design-rules li{margin:2px 0}.sheet svg text{dominant-baseline:auto}.sheet svg line{vector-effect:non-scaling-stroke}
 </style><style id="pageRules">@page { size: A4 portrait; margin: 0; }</style></head>
 <body>
 <header class="top"><div class="brand">paper <span>creators</span></div><div class="topnote">O teu espaço para criar. O teu espaço para imprimir.</div></header>
@@ -47,7 +49,7 @@
 <section class="panel editor-panel"><h2>Personalizar criação</h2><div class="editor">
 <div class="field"><label for="title">Título</label><input id="title" value="O meu plano mensal" maxlength="48"></div>
 <div class="field"><label for="subtitle">Subtítulo</label><input id="subtitle" value="Pequenos passos, grandes conquistas" maxlength="70"></div>
-<div class="field"><label for="designVariant">Variação visual do modelo</label><select id="designVariant"><option value="editorial">01 · Editorial organizado</option><option value="colorblock">02 · Blocos criativos</option><option value="soft">03 · Minimalista suave</option></select><p style="font-size:10px;color:#777;margin:0">Cada um dos 16 modelos tem estas três composições visuais.</p></div>
+<div class="field"><label for="designVariant">Variação visual do modelo</label><select id="designVariant"><option value="editorial">01 · Editorial organizado</option><option value="colorblock">02 · Blocos criativos</option><option value="soft">03 · Minimalista suave</option></select><p style="font-size:10px;color:#777;margin:0">Cada um dos 16 modelos tem estas três composições visuais.</p><div class="design-rules"><strong>Regras automáticas de composição</strong><ul><li>Textos ajustam-se à largura disponível e não ultrapassam a área imprimível.</li><li>Blocos mantêm margens e alinhamentos consistentes.</li><li>Linhas seguem uma grelha comum, com espessura controlada.</li><li>Espaços entre títulos, secções e listas são preservados.</li><li>O conteúdo é recortado pelos limites seguros da página.</li></ul></div></div>
 <div class="two"><div class="field"><label for="month">Mês</label><select id="month"></select></div><div class="field"><label for="year">Ano</label><input id="year" type="number" min="2020" max="2100" value="2027"></div></div>
 <div class="field"><label>Paleta de cores</label><div class="swatches" id="swatches">
 <button class="swatch" data-color="#E63946" style="background:#E63946" aria-label="Cor 1"></button>
@@ -169,8 +171,8 @@ function render(){
  let a=[],x=margin,inner=W-margin*2,top=margin;
  const add=t=>a.push(t);
  let wordIndex=0;
- const tx=(xx,yy,t,sz=3.2,fill=ink,weight=400,anchor='start',family='Arial, sans-serif',spacing=0)=>{const key=wordIndex++,edit=wordEdits[key]||{},shown=edit.text!==undefined?edit.text:String(t);const scale=sz>=6?+$('scaleTitle').value/100:sz>=2.7?+$('scaleBody').value/100:sz>=2.55?+$('scaleList').value/100:+$('scaleDetail').value/100;const fs=edit.size||sz*scale,fc=edit.color||fill,fw=edit.weight||weight,fa=edit.anchor||anchor,ff=edit.family||family;add('<text data-word-index="'+key+'" x="'+xx+'" y="'+yy+'" font-family="'+ff+'" font-size="'+fs+'" fill="'+fc+'" font-weight="'+fw+'" text-anchor="'+fa+'" letter-spacing="'+spacing+'" class="'+(selectedWord===key?'selected-word':'')+'">'+safe(String(shown))+'</text>');};
- const ln=(x1,y1,x2,y2,stroke=line,sw=.38)=>add('<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>');
+ const tx=(xx,yy,t,sz=3.2,fill=ink,weight=400,anchor='start',family='Arial, sans-serif',spacing=0)=>{const key=wordIndex++,edit=wordEdits[key]||{},shown=edit.text!==undefined?edit.text:String(t);const scale=sz>=6?+$('scaleTitle').value/100:sz>=2.7?+$('scaleBody').value/100:sz>=2.55?+$('scaleList').value/100:+$('scaleDetail').value/100;const fs=edit.size||sz*scale,fc=edit.color||fill,fw=edit.weight||weight,fa=edit.anchor||anchor,ff=edit.family||family;const safeLeft=x+1,safeRight=W-margin-1,maxW=Math.max(2,fa==='middle'?Math.min(xx-safeLeft,safeRight-xx)*2:fa==='end'?xx-safeLeft:safeRight-xx),estimated=String(shown).length*fs*.54,fit=estimated>maxW?' textLength="'+maxW.toFixed(2)+'" lengthAdjust="spacingAndGlyphs"':'';add('<text data-word-index="'+key+'" x="'+xx+'" y="'+yy+'" font-family="'+ff+'" font-size="'+fs+'" fill="'+fc+'" font-weight="'+fw+'" text-anchor="'+fa+'" letter-spacing="'+spacing+'"'+fit+' class="'+(selectedWord===key?'selected-word':'')+'">'+safe(String(shown))+'</text>');};
+ const snap=v=>Math.round(Number(v)*2)/2;const ln=(x1,y1,x2,y2,stroke=line,sw=.38)=>{const width=Math.max(.2,Math.min(.8,Number(sw)||.38));add('<line x1="'+snap(x1)+'" y1="'+snap(y1)+'" x2="'+snap(x2)+'" y2="'+snap(y2)+'" stroke="'+stroke+'" stroke-width="'+width.toFixed(2)+'" stroke-linecap="round"/>');};
  const rect=(xx,yy,w,h,stroke=line,fill='none',r=0,sw=.38)=>add('<rect x="'+xx+'" y="'+yy+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>');
  const dot=(cx,cy,r,fill)=>add('<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'"/>');
  const eyebrow=(t,yy)=>{const band=visual==='colorblock'?'none':pale;rect(x,yy-3.2,inner,5.4,'none',band,.7,0);if(visual!=='colorblock')rect(x,yy-3.2,1.1,5.4,'none',C,.4,0);tx(x+3,yy,t.toUpperCase(),2.35,visual==='colorblock'?'#ffffff':C,700,'start','Arial, sans-serif',.6);};
@@ -303,7 +305,7 @@ function render(){
  ln(x,H-margin-3,W-margin,H-margin-3,line,.22);
  tx(x,H-margin+1,'PAPER CREATORS',2.0,muted,700,'start','Arial, sans-serif',.35);
  tx(W-margin,H-margin+1,'CRIAR · ORGANIZAR · REALIZAR',1.8,muted,400,'end','Arial, sans-serif',.2);
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+safe(title)+'"><rect width="'+W+'" height="'+H+'" fill="#fff"/>'+a.join('')+'</svg>';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+safe(title)+'"><defs><clipPath id="printSafe"><rect x="'+x+'" y="'+top+'" width="'+inner+'" height="'+(H-margin-top)+'"/></clipPath></defs><rect width="'+W+'" height="'+H+'" fill="#fff"/><g clip-path="url(#printSafe)">'+a.join('')+'</g></svg>';
  $('svgStage').innerHTML=svg;
 }
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
