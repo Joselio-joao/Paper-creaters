@@ -49,7 +49,7 @@
 <section class="panel editor-panel"><h2>Personalizar criação</h2><div class="editor">
 <div class="field"><label for="title">Título</label><input id="title" value="O meu plano mensal" maxlength="48"></div>
 <div class="field"><label for="subtitle">Subtítulo</label><input id="subtitle" value="Pequenos passos, grandes conquistas" maxlength="70"></div>
-<div class="field"><label for="designVariant">Variação visual do modelo</label><select id="designVariant"><option value="editorial">01 · Editorial organizado</option><option value="colorblock">02 · Blocos criativos</option><option value="soft">03 · Minimalista suave</option></select><p style="font-size:10px;color:#777;margin:0">Cada um dos 16 modelos tem estas três composições visuais.</p><div class="design-rules"><strong>Regras automáticas de composição</strong><ul><li>Textos ajustam-se à largura disponível e não ultrapassam a área imprimível.</li><li>Blocos mantêm margens e alinhamentos consistentes.</li><li>Linhas seguem uma grelha comum, com espessura controlada.</li><li>Espaços entre títulos, secções e listas são preservados.</li><li>O conteúdo é recortado pelos limites seguros da página.</li></ul></div></div>
+<div class="field"><label for="designVariant">Variação visual do modelo</label><select id="designVariant"><option value="editorial">01 · Revista editorial</option><option value="colorblock">02 · Composição geométrica</option><option value="soft">03 · Cartões orgânicos</option></select><p style="font-size:10px;color:#777;margin:0">Três linguagens gráficas distintas, com hierarquia, estrutura e distribuição próprias.</p><div class="design-rules"><strong>Regras automáticas de composição</strong><ul><li>Textos ajustam-se à largura disponível e não ultrapassam a área imprimível.</li><li>Blocos mantêm margens e alinhamentos consistentes.</li><li>Linhas seguem uma grelha comum, com espessura controlada.</li><li>Espaços entre títulos, secções e listas são preservados.</li><li>O conteúdo é recortado pelos limites seguros da página.</li></ul></div></div>
 <div class="two"><div class="field"><label for="month">Mês</label><select id="month"></select></div><div class="field"><label for="year">Ano</label><input id="year" type="number" min="2020" max="2100" value="2027"></div></div>
 <div class="field"><label>Paleta de cores</label><div class="swatches" id="swatches">
 <button class="swatch" data-color="#E63946" style="background:#E63946" aria-label="Cor 1"></button>
@@ -175,34 +175,34 @@ function render(){
  const snap=v=>Math.round(Number(v)*2)/2;const ln=(x1,y1,x2,y2,stroke=line,sw=.38)=>{const width=Math.max(.2,Math.min(.8,Number(sw)||.38));add('<line x1="'+snap(x1)+'" y1="'+snap(y1)+'" x2="'+snap(x2)+'" y2="'+snap(y2)+'" stroke="'+stroke+'" stroke-width="'+width.toFixed(2)+'" stroke-linecap="round"/>');};
  const rect=(xx,yy,w,h,stroke=line,fill='none',r=0,sw=.38)=>add('<rect x="'+xx+'" y="'+yy+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>');
  const dot=(cx,cy,r,fill)=>add('<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'"/>');
- const eyebrow=(t,yy)=>{const band=visual==='colorblock'?'none':pale;rect(x,yy-3.2,inner,5.4,'none',band,.7,0);if(visual!=='colorblock')rect(x,yy-3.2,1.1,5.4,'none',C,.4,0);tx(x+3,yy,t.toUpperCase(),2.35,visual==='colorblock'?'#ffffff':C,700,'start','Arial, sans-serif',.6);};
- const section=(t,yy)=>{if(visual==='colorblock'){rect(x,yy-3.1,inner,5.2,'none','#f1effb',.65,0);rect(x,yy-3.1,1.05,5.2,'none',C,.35,0);}else if(visual==='soft'){rect(x,yy-3.1,inner,5.2,'none','#faf9fc',.65,0);rect(x,yy-3.1,inner,0.35,'none',C,.2,0);}else{rect(x,yy-3.1,inner,5.2,'none',soft,.65,0);rect(x,yy-3.1,1.05,5.2,'none',C,.35,0);}tx(x+3,yy,t.toUpperCase(),2.45,C,700,'start','Arial, sans-serif',.5);};
+ const eyebrow=(t,yy)=>{if(visual==='editorial'){tx(x,yy,t.toUpperCase(),2.15,C,700,'start','Arial, sans-serif',.85);ln(x,yy+2,W-margin,yy+2,C,.45);}else if(visual==='colorblock'){rect(x,yy-3.4,inner,7,'none',C,0,0);tx(x+3,yy+1,t.toUpperCase(),2.15,'#fff',700,'start','Arial, sans-serif',.65);}else{rect(x,yy-3.5,inner,7,'#e9e2f2','#faf8fd',3.5,.25);dot(x+3.8,yy,C?1.25:1.25,C);tx(x+7,yy+.8,t.toUpperCase(),2.05,ink,600,'start','Arial, sans-serif',.35);}};
+ const section=(t,yy)=>{if(visual==='editorial'){tx(x,yy,t.toUpperCase(),2.45,ink,700,'start','Arial, sans-serif',.55);ln(x,yy+2,W-margin,yy+2,C,.5);}else if(visual==='colorblock'){rect(x,yy-3.2,inner,6.4,'none','#20223a',0,0);rect(x,yy-3.2,2,6.4,'none',C,0,0);tx(x+5,yy+.8,t.toUpperCase(),2.2,'#fff',700,'start','Arial, sans-serif',.55);}else{rect(x,yy-3.4,inner,7,'#e9e2f2','#faf8fd',3.5,.25);dot(x+3.8,yy,1.15,C);tx(x+7,yy+.8,t.toUpperCase(),2.15,ink,600,'start','Arial, sans-serif',.3);}};
  const headerLabel=({calendar:'PLANEAMENTO MENSAL',habit:'ACOMPANHAMENTO DE HÁBITOS',weekly:'PLANEAMENTO SEMANAL',check:'ORGANIZAÇÃO PESSOAL',goals:'OBJETIVOS E PROGRESSO',notes:'ESPAÇO DE CRIAÇÃO',daily:'PLANEAMENTO DIÁRIO',meal:'PLANEAMENTO DE REFEIÇÕES',budget:'CONTROLO FINANCEIRO',reading:'REGISTO DE LEITURA',project:'PLANEAMENTO DE PROJETO',study:'PLANEAMENTO DE ESTUDO',travel:'PLANEAMENTO DE VIAGEM',cleaning:'ORGANIZAÇÃO DA CASA',event:'ORGANIZAÇÃO DE EVENTO',contacts:'REGISTO DE CONTACTOS'})[current];
- // Três composições visuais aplicáveis a todos os modelos.
+ // Três sistemas de composição realmente distintos.
  const visual=$('designVariant').value;
- if(visual==='colorblock'){
+ if(visual==='editorial'){
+   rect(x,top,1.8,H-top-margin,'none',C,0,0);
+   tx(W-margin,top+3,'PAPER CREATORS  /  01',1.8,muted,700,'end','Arial, sans-serif',.55);
+   eyebrow(headerLabel,top+12);
+   tx(x+5,top+25,title,8.2,ink,400,'start','Georgia, serif');
+   tx(x+5,top+32,sub,2.7,muted);
+   ln(x+5,top+36,W-margin,top+36,C,.5);
+ }else if(visual==='colorblock'){
    rect(0,0,W,H,'none','#fff',0,0);
-   rect(x,top,inner,32,'none',C,2,0);
-   rect(x+3,top+3,inner-6,1,'none','#ffffff99',0,0);
- } else if(visual==='soft'){
-   rect(0,0,W,H,'none','#fff',0,0);
-   rect(x,top,inner,32,'none','#f5f2fb',1.8,0);
-   rect(x,top,2.2,32,'none',C,1,0);
-   rect(W-margin-7,top+4,7,7,'none',C,3,0);
-   rect(W-margin-5.2,top+5.8,3.4,3.4,'none','#fff',2,0);
+   rect(0,0,W,top+39,'none',C,0,0);
+   rect(0,top+39,W,2,'none','#20223a',0,0);
+   eyebrow(headerLabel,top+8);
+   tx(x,top+22,title,8.4,'#fff',700,'start','Arial, sans-serif');
+   tx(x,top+30,sub,2.8,'#fff');
+   tx(W-margin,top+8,'P / C',2.2,'#fff',700,'end','Arial, sans-serif',.7);
+ }else{
+   rect(x,top,inner,35,'#e9e2f2','#faf8fd',5,.35);
+   dot(W-margin-8,top+8,5,C);dot(W-margin-8,top+8,2.4,'#fff');
+   eyebrow(headerLabel,top+9);
+   tx(x+inner/2,top+23,title,7.5,ink,400,'middle','Georgia, serif');
+   tx(x+inner/2,top+30,sub,2.65,muted,400,'middle');
  }
- // Identidade editorial comum a todos os modelos.
- rect(x,top,inner,1.15,C,C,0);
- eyebrow(headerLabel,top+7);
- tx(W-margin,top+7,'PAPER / 01',2.1,visual==='colorblock'?'#ffffff':muted,600,'end','Arial, sans-serif',.3);
- tx(x,top+19,title,7.2,visual==='colorblock'?'#ffffff':C,400,'start','Georgia, serif');
- tx(x,top+25,sub,2.7,visual==='colorblock'?'#ffffff':muted);
- ln(x,top+30,W-margin,top+30,visual==='colorblock'?'#ffffff88':line,.3);
- if(visual==='colorblock'){
-   // Contraste branco no cabeçalho preenchido.
-   a=a.map(mark=>mark);
- }
- const contentTop=top+38,contentBottom=H-margin-8,avail=contentBottom-contentTop;
+ const contentTop=top+44,contentBottom=H-margin-8,avail=contentBottom-contentTop;
  const checkRows=(labels,yy,height,opts={})=>{
    const n=Math.max(labels.length,1),rh=height/n,box=opts.box||3.2;
    labels.forEach((v,i)=>{const cy=yy+i*rh,mid=cy+rh*.5;rect(x,mid-box/2,box,box,'#aeb8ac','none',.65,.28);tx(x+box+3,mid+1.05,v,opts.font||2.75,ink,400);ln(x,cy+rh,W-margin,cy+rh,line,.22);});
