@@ -39,6 +39,9 @@
 #svgStage text.selected-word{paint-order:stroke;stroke:#e63946;stroke-width:.7px;stroke-dasharray:1 1}
 /* Regras consistentes para texto, blocos e linhas */
 .design-rules{margin-top:11px;padding-top:9px;border-top:1px solid #e5e3ed;color:#62665f;font-size:10px;line-height:1.55}.design-rules strong{display:block;color:#34382f;font-size:11px;margin-bottom:4px}.design-rules ul{margin:0;padding-left:16px}.design-rules li{margin:2px 0}.sheet svg text{dominant-baseline:auto}.sheet svg line{vector-effect:non-scaling-stroke}
+
+#calendarPhotoTools{padding:12px;background:#f1f3f5;border-left:3px solid #5A4FCF}#calendarPhoto{font-size:11px;padding:7px!important}#calendarPhotoTools .actions{margin-top:3px}
+@media(max-width:650px){#calendarPhotoTools{padding:10px}}
 </style><style id="pageRules">@page { size: A4 portrait; margin: 0; }</style></head>
 <body>
 <header class="top"><div class="brand">paper <span>creators</span></div><div class="topnote">O teu espaço para criar. O teu espaço para imprimir.</div></header>
@@ -47,6 +50,7 @@
 <div class="workspace">
 <aside class="panel library-panel"><h2>Explorar modelos</h2><nav class="categories" id="categories"><button class="cat active" data-cat="todos">Todos</button><button class="cat" data-cat="organizar">Organização</button><button class="cat" data-cat="acompanhar">Trackers</button><button class="cat" data-cat="planejar">Planeamento</button></nav><div class="templates" id="templates"></div></aside>
 <section class="panel editor-panel"><h2>Personalizar criação</h2><div class="editor">
+<div class="field" id="calendarPhotoTools"><label for="calendarPhoto">Fotografia da tua galeria (opcional)</label><input id="calendarPhoto" type="file" accept="image/*"><div class="actions"><button class="btn" type="button" id="removeCalendarPhoto">Remover fotografia</button></div><p style="font-size:10px;color:#777;margin:0">A imagem fica no teu dispositivo e é incorporada na folha exportada. Não é enviada para um servidor.</p></div>
 <div class="field"><label for="title">Título</label><input id="title" value="O meu plano mensal" maxlength="48"></div>
 <div class="field"><label for="subtitle">Subtítulo</label><input id="subtitle" value="Pequenos passos, grandes conquistas" maxlength="70"></div>
 <div class="field"><label for="designVariant">Variação visual do modelo</label><select id="designVariant"><option value="editorial">01 · Revista editorial</option><option value="colorblock">02 · Composição geométrica</option><option value="soft">03 · Cartões orgânicos</option></select><p style="font-size:10px;color:#777;margin:0">Três linguagens gráficas distintas, com hierarquia, estrutura e distribuição próprias.</p><div class="design-rules"><strong>Regras automáticas de composição</strong><ul><li>Textos ajustam-se à largura disponível e não ultrapassam a área imprimível.</li><li>Blocos mantêm margens e alinhamentos consistentes.</li><li>Linhas seguem uma grelha comum, com espessura controlada.</li><li>Espaços entre títulos, secções e listas são preservados.</li><li>O conteúdo é recortado pelos limites seguros da página.</li></ul></div></div>
@@ -150,12 +154,17 @@ const defs=[
 {id:'cleaning',name:'Plano de limpeza',desc:'Organiza tarefas da casa',cat:'organizar',title:'Plano da casa',sub:'Rotinas e organização'},
 {id:'event',name:'Planeador de evento',desc:'Organiza um evento',cat:'planejar',title:'O meu evento',sub:'Preparar cada detalhe'},
 {id:'contacts',name:'Lista de contactos',desc:'Regista pessoas e dados',cat:'organizar',title:'Os meus contactos',sub:'Informações importantes'}
+ ,
+{id:'photo-month',name:'Calendário fotográfico',desc:'Fotografia superior e mês em destaque',cat:'organizar',title:'O meu ano em imagens',sub:'Um novo começo a cada mês'},
+{id:'photo-card',name:'Calendário com cartão',desc:'Fotografia com calendário sobreposto',cat:'organizar',title:'Momentos do mês',sub:'Guarda espaço para o que importa'},
+{id:'photo-wave',name:'Calendário faixa curva',desc:'Fotografia e faixa gráfica dinâmica',cat:'organizar',title:'O meu calendário',sub:'Dias para viver e recordar'},
+{id:'annual-photo',name:'Calendário anual fotográfico',desc:'Ano completo com imagem lateral',cat:'organizar',title:'O meu ano',sub:'Doze meses, novas possibilidades'}
 ];
 let current='calendar',color='#5A4FCF',wordEdits={},selectedWord=null;
 const $=id=>document.getElementById(id);
 monthNames.forEach((m,i)=>$('month').add(new Option(m,i)));
 $('month').value=new Date().getMonth();$('year').value=new Date().getFullYear();
-function renderTemplates(cat='todos'){ $('templates').innerHTML='';defs.filter(d=>cat==='todos'||d.cat===cat).forEach(d=>{const b=document.createElement('button');b.className='template'+(d.id===current?' active':'');b.innerHTML='<div class="thumb">'+({calendar:'▦',habit:'▤',weekly:'▥',check:'☷',goals:'◷',notes:'✎',daily:'◷',meal:'▦',budget:'≡',reading:'▤',project:'▥',study:'▧',travel:'⌖',cleaning:'☷',event:'◇',contacts:'≡'}[d.id])+'</div><strong>'+d.name+'</strong><small>'+d.desc+'</small>';b.onclick=()=>choose(d.id);$('templates').append(b)})}
+function renderTemplates(cat='todos'){ $('templates').innerHTML='';defs.filter(d=>cat==='todos'||d.cat===cat).forEach(d=>{const b=document.createElement('button');b.className='template'+(d.id===current?' active':'');b.innerHTML='<div class="thumb">'+({calendar:'▦','photo-month':'▧','photo-card':'▣','photo-wave':'◒','annual-photo':'▦',habit:'▤',weekly:'▥',check:'☷',goals:'◷',notes:'✎',daily:'◷',meal:'▦',budget:'≡',reading:'▤',project:'▥',study:'▧',travel:'⌖',cleaning:'☷',event:'◇',contacts:'≡'}[d.id])+'</div><strong>'+d.name+'</strong><small>'+d.desc+'</small>';b.onclick=()=>choose(d.id);$('templates').append(b)})}
 function choose(id){current=id;const d=defs.find(x=>x.id===id);$('title').value=d.title;$('subtitle').value=d.sub;$('items').value='Beber água\nLer\nCaminhar\nEstudar\nDescansar';renderTemplates(document.querySelector('.cat.active').dataset.cat);render()}
 document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderTemplates(b.dataset.cat)});
 function calendar(){const m=+$('month').value,y=+$('year').value||new Date().getFullYear(),first=new Date(y,m,1).getDay(),offset=(first+6)%7,days=new Date(y,m+1,0).getDate();let h='<div class="mini-title">'+monthNames[m]+' '+y+'</div><div class="calendar">'+['S','T','Q','Q','S','S','D'].map(x=>'<span>'+x+'</span>').join('');for(let i=0;i<42;i++){const day=i-offset+1;h+=day>0&&day<=days?'<b>'+day+'</b>':'<b class="blank"></b>';}return '<div class="calendar-block">'+h+'</div></div>'}
@@ -177,7 +186,7 @@ function render(){
  const dot=(cx,cy,r,fill)=>add('<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'"/>');
  const eyebrow=(t,yy)=>{if(visual==='editorial'){tx(x,yy,t.toUpperCase(),2.15,C,700,'start','Arial, sans-serif',.85);ln(x,yy+2,W-margin,yy+2,C,.45);}else if(visual==='colorblock'){rect(x,yy-3.4,inner,7,'none',C,0,0);tx(x+3,yy+1,t.toUpperCase(),2.15,'#fff',700,'start','Arial, sans-serif',.65);}else{rect(x,yy-3.2,inner,5.4,'none',pale,.7,0);rect(x,yy-3.2,1.1,5.4,'none',C,.4,0);tx(x+3,yy,t.toUpperCase(),2.35,C,700,'start','Arial, sans-serif',.6);}};
  const section=(t,yy)=>{if(visual==='editorial'){tx(x,yy,t.toUpperCase(),2.45,ink,700,'start','Arial, sans-serif',.55);ln(x,yy+2,W-margin,yy+2,C,.5);}else if(visual==='colorblock'){rect(x,yy-3.2,inner,6.4,'none','#20223a',0,0);rect(x,yy-3.2,2,6.4,'none',C,0,0);tx(x+5,yy+.8,t.toUpperCase(),2.2,'#fff',700,'start','Arial, sans-serif',.55);}else{rect(x,yy-3.1,inner,5.2,'none',soft,.65,0);rect(x,yy-3.1,1.05,5.2,'none',C,.35,0);tx(x+3,yy,t.toUpperCase(),2.45,C,700,'start','Arial, sans-serif',.5);}};
- const headerLabel=({calendar:'PLANEAMENTO MENSAL',habit:'ACOMPANHAMENTO DE HÁBITOS',weekly:'PLANEAMENTO SEMANAL',check:'ORGANIZAÇÃO PESSOAL',goals:'OBJETIVOS E PROGRESSO',notes:'ESPAÇO DE CRIAÇÃO',daily:'PLANEAMENTO DIÁRIO',meal:'PLANEAMENTO DE REFEIÇÕES',budget:'CONTROLO FINANCEIRO',reading:'REGISTO DE LEITURA',project:'PLANEAMENTO DE PROJETO',study:'PLANEAMENTO DE ESTUDO',travel:'PLANEAMENTO DE VIAGEM',cleaning:'ORGANIZAÇÃO DA CASA',event:'ORGANIZAÇÃO DE EVENTO',contacts:'REGISTO DE CONTACTOS'})[current];
+ const headerLabel=({calendar:'PLANEAMENTO MENSAL',habit:'ACOMPANHAMENTO DE HÁBITOS',weekly:'PLANEAMENTO SEMANAL',check:'ORGANIZAÇÃO PESSOAL',goals:'OBJETIVOS E PROGRESSO',notes:'ESPAÇO DE CRIAÇÃO',daily:'PLANEAMENTO DIÁRIO',meal:'PLANEAMENTO DE REFEIÇÕES',budget:'CONTROLO FINANCEIRO',reading:'REGISTO DE LEITURA',project:'PLANEAMENTO DE PROJETO',study:'PLANEAMENTO DE ESTUDO',travel:'PLANEAMENTO DE VIAGEM',cleaning:'ORGANIZAÇÃO DA CASA',event:'ORGANIZAÇÃO DE EVENTO',contacts:'REGISTO DE CONTACTOS','photo-month':'CALENDÁRIO FOTOGRÁFICO','photo-card':'CALENDÁRIO EM CARTÃO','photo-wave':'CALENDÁRIO COM FAIXA','annual-photo':'VISÃO ANUAL'})[current];
  // Três sistemas de composição realmente distintos.
  const visual=$('designVariant').value;
  if(visual==='editorial'){
@@ -209,7 +218,56 @@ function render(){
    const n=Math.max(labels.length,1),rh=height/n,box=opts.box||3.2;
    labels.forEach((v,i)=>{const cy=yy+i*rh,mid=cy+rh*.5;rect(x,mid-box/2,box,box,'#aeb8ac','none',.65,.28);tx(x+box+3,mid+1.05,v,opts.font||2.75,ink,400);ln(x,cy+rh,W-margin,cy+rh,line,.22);});
  };
- if(current==='calendar'){
+ if(current==='photo-month'||current==='photo-card'||current==='photo-wave'||current==='annual-photo'){
+   const photo=window.calendarPhotoData||'';
+   const monthName=monthNames[m].toUpperCase();
+   const offset=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+   const drawMonth=(xx,yy,ww,hh,monthIndex,opts={})=>{
+     const off=(new Date(y,monthIndex,1).getDay()+6)%7,nd=new Date(y,monthIndex+1,0).getDate(),cw=ww/7,rh=(hh-8)/6;
+     ['SEG','TER','QUA','QUI','SEX','SÁB','DOM'].forEach((d,i)=>tx(xx+cw*(i+.5),yy+3,d,opts.small?1.65:2.05,opts.head||muted,700,'middle','Arial, sans-serif',.05));
+     for(let k=0;k<42;k++){const day=k-off+1,col=k%7,row=Math.floor(k/7);if(day>0&&day<=nd)tx(xx+cw*(col+.5),yy+8+rh*(row+.65),String(day),opts.small?1.7:2.45,col===6?(opts.accent||C):ink,col===6?700:400,'middle');}
+   };
+   const photoBlock=(xx,yy,ww,hh)=>{
+     rect(xx,yy,ww,hh,'none','#e8e9e5',0,0);
+     if(photo)add('<image href="'+photo+'" x="'+xx+'" y="'+yy+'" width="'+ww+'" height="'+hh+'" preserveAspectRatio="xMidYMid slice"/>');
+     else{rect(xx,yy,ww,hh,'none',pale,0,0);tx(xx+ww/2,yy+hh/2,'ADICIONA UMA FOTOGRAFIA',2.7,muted,700,'middle');}
+   };
+   if(current==='photo-month'){
+     const ph=H*.43;photoBlock(0,0,W,ph);
+     rect(0,0,W,top+10,'none','#fff',0,0);rect(x,top,inner*.31,20,'none',C,C,0);tx(x+3,top+12,'PAPER / '+y,3,'#fff',700);
+     tx(W-margin,top+14,String(y),11,C,700,'end');
+     const base=ph+4,sideW=inner*.31;
+     rect(x,base,sideW,H-base-margin-10,'none',C,C,0);
+     tx(x+sideW/2,base+12,monthName.slice(0,3),6,'#fff',700,'middle');
+     tx(x+sideW/2,base+39,String(m+1).padStart(2,'0'),17,'#fff',700,'middle');
+     tx(x+sideW/2,base+48,sub.slice(0,22),1.8,'#fff',500,'middle');
+     const gx=x+sideW+5,gw=inner-sideW-5;drawMonth(gx,base+4,gw,H-base-margin-24,m);
+     ln(x,H-margin-7,W-margin,H-margin-7,line,.25);
+   }else if(current==='photo-card'){
+     photoBlock(0,0,W,H*.53);
+     tx(W/2,H*.36,String(y),11,'#fff',700,'middle');
+     const cardX=x+3,cardY=H*.43,cardW=inner-6,cardH=H*.48;
+     rect(cardX,cardY,cardW,cardH,'none','#fff',7,0);
+     rect(cardX+cardW*.28,cardY-2,cardW*.44,9,'none',C,C,2);
+     tx(cardX+cardW/2,cardY+5,monthName,3.6,'#fff',700,'middle');
+     drawMonth(cardX+8,cardY+17,cardW-16,cardH-28,m,{accent:C});
+     tx(x+3,H-margin-1,'NOTAS',2,muted,600);ln(x+18,H-margin-2,W-margin,H-margin-2,line,.25);
+   }else if(current==='photo-wave'){
+     photoBlock(0,0,W,H*.56);
+     add('<path d="M 0 '+(H*.42)+' C '+(W*.25)+' '+(H*.53)+' '+(W*.64)+' '+(H*.48)+' '+W+' '+(H*.68)+' L '+W+' '+H+' L 0 '+H+' Z" fill="#fff"/>');
+     add('<path d="M 0 '+(H*.42)+' C '+(W*.25)+' '+(H*.53)+' '+(W*.64)+' '+(H*.48)+' '+W+' '+(H*.68)+'" fill="none" stroke="'+C+'" stroke-width="5"/>');
+     tx(x,H*.64,'01',10,C,700);tx(x+17,H*.64-1,monthName,4.2,ink,700);tx(x+17,H*.64+5,String(y),2.8,muted,500);
+     const gx=x,gy=H*.69,gw=inner*.58,gh=H*.25;drawMonth(gx,gy,gw,gh,m,{accent:C});
+     const rx=x+inner*.64;tx(rx,gy+3,'NOTAS',2.4,C,700);for(let i=0;i<5;i++)ln(rx,gy+10+i*6,W-margin,gy+10+i*6,line,.25);
+   }else{
+     const side=inner*.36;rect(0,0,W,H,'none','#fff',0,0);rect(0,0,side+margin,H,'none','#164e70',0,0);
+     tx(side/2+margin/2,top+12,'CALENDÁRIO',4.5,'#fff',700,'middle');
+     tx(side/2+margin/2,top+40,String(y).slice(0,2),17,'#fff',700,'middle');tx(side/2+margin/2,top+58,String(y).slice(2),17,'#fff',700,'middle');
+     photoBlock(0,H*.48,side+margin,H*.42);
+     const rightX=side+margin+5,rightW=W-rightX-margin-2,cols=2,gap=6,mw=(rightW-gap)/2,mh=(H-2*margin-12)/6;
+     for(let mi=0;mi<12;mi++){const col=mi%2,row=Math.floor(mi/2),mx=rightX+col*(mw+gap),my=top+row*mh;tx(mx+mw/2,my+4,monthNames[mi].toUpperCase(),2.6,'#164e70',700,'middle');drawMonth(mx,my+7,mw,mh-9,mi,{small:true,head:'#164e70',accent:C});}
+   }
+ } else if(current==='calendar'){
    const monthTitle=monthNames[m]+' '+y;
    eyebrow('VISÃO GERAL DO MÊS',contentTop);
    tx(W-margin,contentTop,monthTitle,4.2,C,600,'end','Georgia, serif');
@@ -317,6 +375,10 @@ $('wordPresets').addEventListener('change',()=>{const key=$('wordPresets').value
 const pageSizes={A4:[210,297],A5:[148,210],Letter:[215.9,279.4]};
 function updatePageSettings(){const size=$('pageSize').value,orientation=$('orientation').value,dim=pageSizes[size].slice();if(orientation==='landscape')dim.reverse();const margin={compact:8,normal:14,wide:20}[$('margin').value];const density={compact:0.78,normal:1,airy:1.22}[$('density').value];$('sheet').style.setProperty('--page-ratio',dim[0]+' / '+dim[1]);$('sheet').style.setProperty('--page-width',dim[0]+'mm');$('sheet').style.setProperty('--page-height',dim[1]+'mm');$('sheet').style.setProperty('--page-margin',margin+'mm');$('sheet').style.setProperty('--density',density);$('pageLabel').textContent=size+' · '+(orientation==='portrait'?'Vertical':'Horizontal');$('pageRules').textContent='@page { size: '+size+' '+orientation+'; margin: 0; }';}
 ['pageSize','orientation','margin','density','fillMode','detailMode'].forEach(id=>$(id).addEventListener('change',()=>{updatePageSettings();render()}));
+
+window.calendarPhotoData='';
+$('calendarPhoto').addEventListener('change',e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){e.target.value='';return;}const reader=new FileReader();reader.onload=()=>{window.calendarPhotoData=String(reader.result||'');render();};reader.readAsDataURL(file);});
+$('removeCalendarPhoto').addEventListener('click',()=>{window.calendarPhotoData='';$('calendarPhoto').value='';render();});
 $('designVariant').addEventListener('change',()=>{wordEdits={};selectedWord=null;render()});
 ['scaleTitle','scaleBody','scaleDetail','scaleList'].forEach(id=>$(id).addEventListener('input',()=>{ $(id+'Out').textContent=$(id).value+'%';render(); }));
 $('swatches').querySelectorAll('button').forEach(b=>b.onclick=()=>{color=b.dataset.color;$('swatches').querySelectorAll('button').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()});
