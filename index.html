@@ -48,7 +48,7 @@
 <main class="shell">
 <section class="intro"><div><div class="eyebrow">Estúdio criativo</div><h1>Ideias que ganham forma.</h1><p>Cria calendários, planners, trackers e organizadores personalizados. Ajusta, pré-visualiza e prepara para imprimir.</p></div></section>
 <div class="workspace">
-<aside class="panel library-panel"><h2>Explorar modelos</h2><nav class="categories" id="categories"><button class="cat active" data-cat="todos">Todos</button><button class="cat" data-cat="organizar">Organização</button><button class="cat" data-cat="acompanhar">Trackers</button><button class="cat" data-cat="planejar">Planeamento</button></nav><div class="templates" id="templates"></div></aside>
+<aside class="panel library-panel"><h2>Explorar modelos</h2><nav class="categories" id="categories"><button class="cat active" data-cat="todos">Todos</button><button class="cat" data-cat="organizar">Organização</button><button class="cat" data-cat="acompanhar">Trackers</button><button class="cat" data-cat="planejar">Planeamento</button><button class="cat" data-cat="escrever">Escrita</button><button class="cat" data-cat="tecnico">Matemática</button><button class="cat" data-cat="musica">Música</button></nav><div class="templates" id="templates"></div></aside>
 <section class="panel editor-panel"><h2>Personalizar criação</h2><div class="editor">
 <div class="field" id="calendarPhotoTools"><label for="calendarPhoto">Fotografia da tua galeria (opcional)</label><input id="calendarPhoto" type="file" accept="image/*"><div class="actions"><button class="btn" type="button" id="removeCalendarPhoto">Remover fotografia</button></div><p style="font-size:10px;color:#777;margin:0">A imagem fica no teu dispositivo e é incorporada na folha exportada. Não é enviada para um servidor.</p></div>
 <div class="field"><label for="title">Título</label><input id="title" value="O meu plano mensal" maxlength="48"></div>
@@ -125,6 +125,10 @@
 <div class="field"><label for="fillMode">Preenchimento</label><select id="fillMode"><option value="roomy">Mais espaço para escrever</option><option value="balanced" selected>Equilibrado</option><option value="dense">Mais campos na folha</option></select></div>
 <div class="field"><label for="detailMode">Detalhamento</label><select id="detailMode"><option value="simple">Simples</option><option value="complete" selected>Completo</option></select></div>
 </div>
+<div class="print-settings" id="patternSettings"><h3>Configuração do padrão</h3>
+<div class="two"><div class="field"><label for="patternSpacing">Espaçamento (mm)</label><input id="patternSpacing" type="number" min="2" max="20" step="0.1" value="7.1"></div><div class="field"><label for="patternWidth">Espessura (pt)</label><input id="patternWidth" type="number" min="0.1" max="1.5" step="0.05" value="0.25"></div></div>
+<div class="two"><div class="field"><label for="patternColor">Cor das linhas / pontos</label><input id="patternColor" type="color" value="#aab8ca"></div><div class="field"><label><input id="showMarginLine" type="checkbox" checked> Linha de margem</label></div></div>
+</div>
 <div class="print-settings"><h3>Configuração da folha</h3>
 <div class="two"><div class="field"><label for="pageSize">Tamanho</label><select id="pageSize"><option value="A4">A4</option><option value="A5">A5</option><option value="Letter">Carta (Letter)</option></select></div><div class="field"><label for="orientation">Orientação</label><select id="orientation"><option value="portrait">Vertical</option><option value="landscape">Horizontal</option></select></div></div>
 <div class="two"><div class="field"><label for="margin">Margens</label><select id="margin"><option value="compact">Estreitas · 8 mm</option><option value="normal" selected>Normais · 14 mm</option><option value="wide">Largas · 20 mm</option></select></div><div class="field"><label for="density">Espaçamento</label><select id="density"><option value="compact">Compacto</option><option value="normal" selected>Equilibrado</option><option value="airy">Amplo</option></select></div></div>
@@ -159,13 +163,23 @@ const defs=[
 {id:'photo-card',name:'Calendário com cartão',desc:'Fotografia com calendário sobreposto',cat:'organizar',title:'Momentos do mês',sub:'Guarda espaço para o que importa'},
 {id:'photo-wave',name:'Calendário faixa curva',desc:'Fotografia e faixa gráfica dinâmica',cat:'organizar',title:'O meu calendário',sub:'Dias para viver e recordar'},
 {id:'annual-photo',name:'Calendário anual fotográfico',desc:'Ano completo com imagem lateral',cat:'organizar',title:'O meu ano',sub:'Doze meses, novas possibilidades'}
+,
+{id:'lined',name:'Papel pautado',desc:'Linhas com espaçamento ajustável',cat:'escrever',title:'Papel pautado',sub:'Escrita e apontamentos'},
+{id:'graph',name:'Papel quadriculado',desc:'Grelha regular para cálculos',cat:'tecnico',title:'Papel quadriculado',sub:'Matemática e desenho técnico'},
+{id:'dotgrid',name:'Papel pontilhado',desc:'Grelha de pontos para organização',cat:'escrever',title:'Papel pontilhado',sub:'Planeamento livre e bullet journal'},
+{id:'blank',name:'Papel em branco',desc:'Folha limpa com margens',cat:'escrever',title:'Folha em branco',sub:'Desenha e escreve livremente'},
+{id:'cornell',name:'Notas Cornell',desc:'Coluna de pistas, notas e resumo',cat:'escrever',title:'Notas Cornell',sub:'Organiza as tuas aprendizagens'},
+{id:'handwriting',name:'Prática de caligrafia',desc:'Linhas de base e guias de escrita',cat:'escrever',title:'Prática de escrita',sub:'Treino de letras e palavras'},
+{id:'music',name:'Pauta musical',desc:'Pautas de cinco linhas',cat:'musica',title:'Papel de música',sub:'Composição e estudo musical'},
+{id:'guitar',name:'Tablatura de guitarra',desc:'Seis linhas por pauta',cat:'musica',title:'Tablatura',sub:'Regista as tuas ideias musicais'},
+{id:'mathgrid',name:'Grelha técnica',desc:'Grelha fina para gráficos',cat:'tecnico',title:'Grelha técnica',sub:'Desenho, medidas e esquemas'}
 ];
 let current='calendar',color='#5A4FCF',wordEdits={},selectedWord=null;
 const $=id=>document.getElementById(id);
 monthNames.forEach((m,i)=>$('month').add(new Option(m,i)));
 $('month').value=new Date().getMonth();$('year').value=new Date().getFullYear();
-function renderTemplates(cat='todos'){ $('templates').innerHTML='';defs.filter(d=>cat==='todos'||d.cat===cat).forEach(d=>{const b=document.createElement('button');b.className='template'+(d.id===current?' active':'');b.innerHTML='<div class="thumb">'+({calendar:'▦','photo-month':'▧','photo-card':'▣','photo-wave':'◒','annual-photo':'▦',habit:'▤',weekly:'▥',check:'☷',goals:'◷',notes:'✎',daily:'◷',meal:'▦',budget:'≡',reading:'▤',project:'▥',study:'▧',travel:'⌖',cleaning:'☷',event:'◇',contacts:'≡'}[d.id])+'</div><strong>'+d.name+'</strong><small>'+d.desc+'</small>';b.onclick=()=>choose(d.id);$('templates').append(b)})}
-function choose(id){current=id;const d=defs.find(x=>x.id===id);$('title').value=d.title;$('subtitle').value=d.sub;$('items').value='Beber água\nLer\nCaminhar\nEstudar\nDescansar';renderTemplates(document.querySelector('.cat.active').dataset.cat);render()}
+function renderTemplates(cat='todos'){ $('templates').innerHTML='';defs.filter(d=>cat==='todos'||d.cat===cat).forEach(d=>{const b=document.createElement('button');b.className='template'+(d.id===current?' active':'');b.innerHTML='<div class="thumb">'+({calendar:'▦','photo-month':'▧','photo-card':'▣','photo-wave':'◒','annual-photo':'▦',habit:'▤',weekly:'▥',check:'☷',goals:'◷',notes:'✎',daily:'◷',meal:'▦',budget:'≡',reading:'▤',project:'▥',study:'▧',travel:'⌖',cleaning:'☷',event:'◇',contacts:'≡',lined:'▤',graph:'▦',dotgrid:'⠿',blank:'□',cornell:'▥',handwriting:'✎',music:'♫',guitar:'♬',mathgrid:'▦'}[d.id])+'</div><strong>'+d.name+'</strong><small>'+d.desc+'</small>';b.onclick=()=>choose(d.id);$('templates').append(b)})}
+function choose(id){current=id;$('patternSettings').style.display=['lined','graph','dotgrid','blank','cornell','handwriting','music','guitar','mathgrid'].includes(id)?'block':'none';const d=defs.find(x=>x.id===id);$('title').value=d.title;$('subtitle').value=d.sub;$('items').value='Beber água\nLer\nCaminhar\nEstudar\nDescansar';renderTemplates(document.querySelector('.cat.active').dataset.cat);render()}
 document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderTemplates(b.dataset.cat)});
 function calendar(){const m=+$('month').value,y=+$('year').value||new Date().getFullYear(),first=new Date(y,m,1).getDay(),offset=(first+6)%7,days=new Date(y,m+1,0).getDate();let h='<div class="mini-title">'+monthNames[m]+' '+y+'</div><div class="calendar">'+['S','T','Q','Q','S','S','D'].map(x=>'<span>'+x+'</span>').join('');for(let i=0;i<42;i++){const day=i-offset+1;h+=day>0&&day<=days?'<b>'+day+'</b>':'<b class="blank"></b>';}return '<div class="calendar-block">'+h+'</div></div>'}
 function render(){
@@ -218,7 +232,42 @@ function render(){
    const n=Math.max(labels.length,1),rh=height/n,box=opts.box||3.2;
    labels.forEach((v,i)=>{const cy=yy+i*rh,mid=cy+rh*.5;rect(x,mid-box/2,box,box,'#aeb8ac','none',.65,.28);tx(x+box+3,mid+1.05,v,opts.font||2.75,ink,400);ln(x,cy+rh,W-margin,cy+rh,line,.22);});
  };
- if(current==='photo-month'||current==='photo-card'||current==='photo-wave'||current==='annual-photo'){
+ if(['lined','graph','dotgrid','blank','cornell','handwriting','music','guitar','mathgrid'].includes(current)){
+   const spacing=Number($('patternSpacing')?.value||7.1),lineColor=$('patternColor')?.value||'#aab8ca',lineWidth=Number($('patternWidth')?.value||.25),startY=contentTop+2,endY=contentBottom-2;
+   const count=Math.max(1,Math.floor((endY-startY)/spacing));
+   if(current==='lined'){
+     for(let yy=startY;yy<=endY;yy+=spacing)ln(x,yy,W-margin,yy,lineColor,lineWidth);
+     if($('showMarginLine')?.checked)ln(x+10,startY,W-margin,endY*0+startY,'#d66b6b',.35);
+   }else if(current==='graph'||current==='mathgrid'){
+     const step=current==='mathgrid'?spacing*.5:spacing;
+     for(let xx=x;xx<=W-margin;xx+=step)ln(xx,startY,xx,endY,lineColor,lineWidth);
+     for(let yy=startY;yy<=endY;yy+=step)ln(x,yy,W-margin,yy,lineColor,lineWidth);
+   }else if(current==='dotgrid'){
+     const radius=Math.max(.12,Math.min(.55,lineWidth*.8));
+     for(let yy=startY;yy<=endY;yy+=spacing)for(let xx=x;xx<=W-margin;xx+=spacing)dot(xx,yy,radius,lineColor);
+   }else if(current==='blank'){
+     // área limpa, apenas cabeçalho e margens discretas
+     ln(x,startY,W-margin,startY,lineColor,.2);
+   }else if(current==='cornell'){
+     const split=x+inner*.29,summaryY=endY-35;
+     ln(split,startY,split,summaryY,lineColor,.35);
+     for(let yy=startY+spacing;yy<summaryY;yy+=spacing)ln(split+3,yy,W-margin,yy,lineColor,lineWidth);
+     ln(x,summaryY,W-margin,summaryY,lineColor,.4);
+     tx(x+2,startY-2,'PALAVRAS-CHAVE',2.1,muted,700);
+     tx(split+3,startY-2,'NOTAS',2.1,muted,700);
+     tx(x+2,summaryY+5,'RESUMO',2.1,muted,700);
+     for(let yy=summaryY+spacing;yy<=endY;yy+=spacing)ln(x,yy,W-margin,yy,lineColor,lineWidth);
+   }else if(current==='handwriting'){
+     const rh=spacing*1.65;
+     for(let yy=startY;yy<=endY;yy+=rh){ln(x,yy,W-margin,yy,'#9aabc1',.35);ln(x,yy-rh*.36,W-margin,yy-rh*.36,'#d5a2a2',.2);ln(x,yy-rh*.72,W-margin,yy-rh*.72,'#d5a2a2',.2);}
+   }else if(current==='music'){
+     const staffGap=spacing*1.1,staffHeight=staffGap*4,block=staffHeight+spacing*2;
+     for(let yy=startY;yy+staffHeight<=endY;yy+=block)for(let k=0;k<5;k++)ln(x,yy+k*staffGap,W-margin,yy+k*staffGap,lineColor,lineWidth);
+   }else if(current==='guitar'){
+     const staffGap=spacing*.9,staffHeight=staffGap*5,block=staffHeight+spacing*2;
+     for(let yy=startY;yy+staffHeight<=endY;yy+=block){for(let k=0;k<6;k++)ln(x,yy+k*staffGap,W-margin,yy+k*staffGap,lineColor,lineWidth);tx(x+1,yy-1,'e  B  G  D  A  E',1.8,muted,600);}
+   }
+ } else if(current==='photo-month'||current==='photo-card'||current==='photo-wave'||current==='annual-photo'){
    const photo=window.calendarPhotoData||'';
    const monthName=monthNames[m].toUpperCase();
    const offset=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate();
@@ -381,6 +430,7 @@ $('wordPresets').addEventListener('change',()=>{const key=$('wordPresets').value
 ['title','subtitle','items','month','year'].forEach(id=>$(id).addEventListener('input',render));
 const pageSizes={A4:[210,297],A5:[148,210],Letter:[215.9,279.4]};
 function updatePageSettings(){const size=$('pageSize').value,orientation=$('orientation').value,dim=pageSizes[size].slice();if(orientation==='landscape')dim.reverse();const margin={compact:8,normal:14,wide:20}[$('margin').value];const density={compact:0.78,normal:1,airy:1.22}[$('density').value];$('sheet').style.setProperty('--page-ratio',dim[0]+' / '+dim[1]);$('sheet').style.setProperty('--page-width',dim[0]+'mm');$('sheet').style.setProperty('--page-height',dim[1]+'mm');$('sheet').style.setProperty('--page-margin',margin+'mm');$('sheet').style.setProperty('--density',density);$('pageLabel').textContent=size+' · '+(orientation==='portrait'?'Vertical':'Horizontal');$('pageRules').textContent='@page { size: '+size+' '+orientation+'; margin: 0; }';}
+['patternSpacing','patternWidth','patternColor','showMarginLine'].forEach(id=>$(id).addEventListener('input',render));
 ['pageSize','orientation','margin','density','fillMode','detailMode'].forEach(id=>$(id).addEventListener('change',()=>{updatePageSettings();render()}));
 
 window.calendarPhotoData='';
