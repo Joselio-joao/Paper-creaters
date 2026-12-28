@@ -175,8 +175,8 @@ function render(){
  const snap=v=>Math.round(Number(v)*2)/2;const ln=(x1,y1,x2,y2,stroke=line,sw=.38)=>{const width=Math.max(.2,Math.min(.8,Number(sw)||.38));add('<line x1="'+snap(x1)+'" y1="'+snap(y1)+'" x2="'+snap(x2)+'" y2="'+snap(y2)+'" stroke="'+stroke+'" stroke-width="'+width.toFixed(2)+'" stroke-linecap="round"/>');};
  const rect=(xx,yy,w,h,stroke=line,fill='none',r=0,sw=.38)=>add('<rect x="'+xx+'" y="'+yy+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>');
  const dot=(cx,cy,r,fill)=>add('<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="'+fill+'"/>');
- const eyebrow=(t,yy)=>{if(visual==='editorial'){tx(x,yy,t.toUpperCase(),2.15,C,700,'start','Arial, sans-serif',.85);ln(x,yy+2,W-margin,yy+2,C,.45);}else if(visual==='colorblock'){rect(x,yy-3.4,inner,7,'none',C,0,0);tx(x+3,yy+1,t.toUpperCase(),2.15,'#fff',700,'start','Arial, sans-serif',.65);}else{rect(x,yy-3.5,inner,7,'#e9e2f2','#faf8fd',3.5,.25);dot(x+3.8,yy,C?1.25:1.25,C);tx(x+7,yy+.8,t.toUpperCase(),2.05,ink,600,'start','Arial, sans-serif',.35);}};
- const section=(t,yy)=>{if(visual==='editorial'){tx(x,yy,t.toUpperCase(),2.45,ink,700,'start','Arial, sans-serif',.55);ln(x,yy+2,W-margin,yy+2,C,.5);}else if(visual==='colorblock'){rect(x,yy-3.2,inner,6.4,'none','#20223a',0,0);rect(x,yy-3.2,2,6.4,'none',C,0,0);tx(x+5,yy+.8,t.toUpperCase(),2.2,'#fff',700,'start','Arial, sans-serif',.55);}else{rect(x,yy-3.4,inner,7,'#e9e2f2','#faf8fd',3.5,.25);dot(x+3.8,yy,1.15,C);tx(x+7,yy+.8,t.toUpperCase(),2.15,ink,600,'start','Arial, sans-serif',.3);}};
+ const eyebrow=(t,yy)=>{if(visual==='editorial'){tx(x,yy,t.toUpperCase(),2.15,C,700,'start','Arial, sans-serif',.85);ln(x,yy+2,W-margin,yy+2,C,.45);}else if(visual==='colorblock'){rect(x,yy-3.4,inner,7,'none',C,0,0);tx(x+3,yy+1,t.toUpperCase(),2.15,'#fff',700,'start','Arial, sans-serif',.65);}else{rect(x,yy-3.2,inner,5.4,'none',pale,.7,0);rect(x,yy-3.2,1.1,5.4,'none',C,.4,0);tx(x+3,yy,t.toUpperCase(),2.35,C,700,'start','Arial, sans-serif',.6);}};
+ const section=(t,yy)=>{if(visual==='editorial'){tx(x,yy,t.toUpperCase(),2.45,ink,700,'start','Arial, sans-serif',.55);ln(x,yy+2,W-margin,yy+2,C,.5);}else if(visual==='colorblock'){rect(x,yy-3.2,inner,6.4,'none','#20223a',0,0);rect(x,yy-3.2,2,6.4,'none',C,0,0);tx(x+5,yy+.8,t.toUpperCase(),2.2,'#fff',700,'start','Arial, sans-serif',.55);}else{rect(x,yy-3.1,inner,5.2,'none',soft,.65,0);rect(x,yy-3.1,1.05,5.2,'none',C,.35,0);tx(x+3,yy,t.toUpperCase(),2.45,C,700,'start','Arial, sans-serif',.5);}};
  const headerLabel=({calendar:'PLANEAMENTO MENSAL',habit:'ACOMPANHAMENTO DE HÁBITOS',weekly:'PLANEAMENTO SEMANAL',check:'ORGANIZAÇÃO PESSOAL',goals:'OBJETIVOS E PROGRESSO',notes:'ESPAÇO DE CRIAÇÃO',daily:'PLANEAMENTO DIÁRIO',meal:'PLANEAMENTO DE REFEIÇÕES',budget:'CONTROLO FINANCEIRO',reading:'REGISTO DE LEITURA',project:'PLANEAMENTO DE PROJETO',study:'PLANEAMENTO DE ESTUDO',travel:'PLANEAMENTO DE VIAGEM',cleaning:'ORGANIZAÇÃO DA CASA',event:'ORGANIZAÇÃO DE EVENTO',contacts:'REGISTO DE CONTACTOS'})[current];
  // Três sistemas de composição realmente distintos.
  const visual=$('designVariant').value;
@@ -196,13 +196,15 @@ function render(){
    tx(x,top+30,sub,2.8,'#fff');
    tx(W-margin,top+8,'P / C',2.2,'#fff',700,'end','Arial, sans-serif',.7);
  }else{
-   rect(x,top,inner,35,'#e9e2f2','#faf8fd',5,.35);
-   dot(W-margin-8,top+8,5,C);dot(W-margin-8,top+8,2.4,'#fff');
-   eyebrow(headerLabel,top+9);
-   tx(x+inner/2,top+23,title,7.5,ink,400,'middle','Georgia, serif');
-   tx(x+inner/2,top+30,sub,2.65,muted,400,'middle');
+   // Reposição da composição original, anterior às variações.
+   rect(x,top,inner,1.15,C,C,0);
+   eyebrow(headerLabel,top+7);
+   tx(W-margin,top+7,'PAPER / 01',2.1,muted,600,'end','Arial, sans-serif',.3);
+   tx(x,top+19,title,7.2,C,400,'start','Georgia, serif');
+   tx(x,top+25,sub,2.7,muted);
+   ln(x,top+30,W-margin,top+30,line,.3);
  }
- const contentTop=top+44,contentBottom=H-margin-8,avail=contentBottom-contentTop;
+ const contentTop=top+38,contentBottom=H-margin-8,avail=contentBottom-contentTop;
  const checkRows=(labels,yy,height,opts={})=>{
    const n=Math.max(labels.length,1),rh=height/n,box=opts.box||3.2;
    labels.forEach((v,i)=>{const cy=yy+i*rh,mid=cy+rh*.5;rect(x,mid-box/2,box,box,'#aeb8ac','none',.65,.28);tx(x+box+3,mid+1.05,v,opts.font||2.75,ink,400);ln(x,cy+rh,W-margin,cy+rh,line,.22);});
