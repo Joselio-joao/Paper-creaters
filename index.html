@@ -417,94 +417,95 @@ function render(){
  tx(W-margin,H-margin+1,'CRIAR · ORGANIZAR · REALIZAR',1.8,muted,400,'end','Arial, sans-serif',.2);
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+safe(title)+'"><defs><clipPath id="printSafe"><rect x="'+x+'" y="'+top+'" width="'+inner+'" height="'+(H-margin-top)+'"/></clipPath></defs><rect width="'+W+'" height="'+H+'" fill="#fff"/><g clip-path="url(#printSafe)">'+a.join('')+'</g></svg>';
  $('svgStage').innerHTML=svg;
- // REGRA GLOBAL DE COLISÃO: letras, textos e linhas nunca podem ocupar a mesma área.
+ // MOTOR DE CAMPOS DE TEXTO E COLISÃO — aplicado a todos os modelos.
  const svgNode=$('svgStage').querySelector('svg');
  const textNodes=[...svgNode.querySelectorAll('text[data-word-index]')];
- const pad=0.9,eps=.15;
- const getBox=node=>{try{const b=node.getBBox();return{x:b.x-pad,y:b.y-pad,w:b.width+2*pad,h:b.height+2*pad,right:b.x+b.width+pad,bottom:b.y+b.height+pad};}catch(e){return null;}};
- const overlaps=(a,b)=>a&&b&&a.x<b.right-eps&&a.right>b.x+eps&&a.y<b.bottom-eps&&a.bottom>b.y+eps;
- // Primeiro, limita cada texto à largura física da sua área imprimível.
- textNodes.forEach(node=>{const b=getBox(node);if(!b)return;const left=x+1,right=W-margin-1;let allowed=b.w;if(b.x<left)allowed-=left-b.x;if(b.right>right)allowed-=b.right-right;if(allowed>1&&allowed<b.w){node.setAttribute('textLength',Math.max(1,allowed-2*pad).toFixed(2));node.setAttribute('lengthAdjust','spacingAndGlyphs');}});
- // Textos que se cruzam são compactados ou reposicionados dentro da área útil.
- for(let pass=0;pass<4;pass++){
+ const pageLeft=x+1.2,pageRight=W-margin-1.2,pageTop=top+1.2,pageBottom=H-margin-1.2;
+ const gap=.85;
+ const measure=node=>{try{const b=node.getBBox();const fs=Number(node.getAttribute('font-size'))||2;const pad=Math.max(.65,fs*.16);return {x:b.x-pad,y:b.y-pad,w:Math.max(.1,b.width)+pad*2,h:Math.max(b.height,fs)*.0+Math.max(b.height,fs*1.12)+pad*2,right:b.x+b.width+pad,bottom:b.y+Math.max(b.height,fs*1.12)+pad};}catch(e){return null;}};
+ const hit=(a,b)=>a&&b&&a.x<b.right-gap&&a.right>b.x+gap&&a.y<b.bottom-gap&&a.bottom>b.y+gap;
+ const setField=node=>{const b=measure(node);if(!b)return null;node.dataset.fieldX=b.x.toFixed(3);node.dataset.fieldY=b.y.toFixed(3);node.dataset.fieldW=b.w.toFixed(3);node.dataset.fieldH=b.h.toFixed(3);return b;};
+ // Cada texto recebe uma caixa própria, medida pela tipografia real.
+ // Se exceder a folha, comprime-se horizontalmente sem alterar o conteúdo.
+ textNodes.forEach(node=>{
+   let b=measure(node);if(!b)return;
+   const allowed=Math.max(1,pageRight-pageLeft);
+   if(b.w>allowed){node.setAttribute('textLength',allowed.toFixed(3));node.setAttribute('lengthAdjust','spacingAndGlyphs');b=measure(node);}
+   if(!b)return;
+   let dx=0,dy=0;
+   if(b.x<pageLeft)dx=pageLeft-b.x;
+   if(b.right>pageRight)dx=pageRight-b.right;
+   if(b.y<pageTop)dy=pageTop-b.y;
+   if(b.bottom>pageBottom)dy=pageBottom-b.bottom;
+   if(dx||dy){node.setAttribute('x',(Number(node.getAttribute('x'))+dx).toFixed(3));node.setAttribute('y',(Number(node.getAttribute('y'))+dy).toFixed(3));}
+ });
+ // Evita colisões texto-texto reduzindo gradualmente o elemento que colide.
+ // As posições originais dos campos são preservadas; não se empurram textos para outros campos.
+ for(let pass=0;pass<18;pass++){
    let changed=false;
    for(let i=0;i<textNodes.length;i++)for(let j=i+1;j<textNodes.length;j++){
-     const aNode=textNodes[i],bNode=textNodes[j],aBox=getBox(aNode),bBox=getBox(bNode);
-     if(!overlaps(aBox,bBox))continue;
-     const sameBand=Math.min(aBox.bottom,bBox.bottom)-Math.max(aBox.y,bBox.y)>0;
-     const sameRow=Math.abs(Number(aNode.getAttribute('y'))-Number(bNode.getAttribute('y')))<Math.max(1.5,Math.min(aBox.h,bBox.h)*.45);
-     if(sameBand&&sameRow){
-       const aCenter=aBox.x+aBox.w/2,bCenter=bBox.x+bBox.w/2;
-       const leftNode=aCenter<=bCenter?aNode:bNode,rightNode=leftNode===aNode?bNode:aNode;
-       const lb=getBox(leftNode),rb=getBox(rightNode),gap=rb.x-lb.right;
-       if(gap>=-0.1){
-         const target=leftNode,available=Math.max(1,rb.x-lb.x-2*pad);
-         target.setAttribute('textLength',available.toFixed(2));target.setAttribute('lengthAdjust','spacingAndGlyphs');changed=true;
-       }else{
-         const target=bNode,fs=Number(target.getAttribute('font-size'))||2;
-         target.setAttribute('font-size',Math.max(.8,fs*.72).toFixed(2));changed=true;
-       }
-     }else{
-       const target=bNode,fs=Number(target.getAttribute('font-size'))||2,oldY=Number(target.getAttribute('y'));
-       const down=aBox.bottom+1.2,up=aBox.y-1.2;
-       if(down+ bBox.h<=H-margin-1){target.setAttribute('y',down.toFixed(2));changed=true;}
-       else if(up>=top+1){target.setAttribute('y',(up+bBox.h).toFixed(2));changed=true;}
-       else{target.setAttribute('font-size',Math.max(.8,fs*.68).toFixed(2));changed=true;}
-     }
+     const aNode=textNodes[i],bNode=textNodes[j],aBox=measure(aNode),bBox=measure(bNode);
+     if(!hit(aBox,bBox))continue;
+     const aSize=Number(aNode.getAttribute('font-size'))||2,bSize=Number(bNode.getAttribute('font-size'))||2;
+     const target=bSize>=aSize?bNode:aNode,old=Number(target.getAttribute('font-size'))||2;
+     if(old>.82){target.setAttribute('font-size',Math.max(.82,old*.84).toFixed(3));target.removeAttribute('textLength');target.removeAttribute('lengthAdjust');changed=true;}
    }
    if(!changed)break;
  }
- // Recorta cada segmento de linha (horizontal, vertical ou diagonal) nas caixas de proteção das letras.
+ // Regista os campos finais e impede que qualquer texto saia da área imprimível.
+ textNodes.forEach(node=>{
+   let b=measure(node);if(!b)return;
+   const fs=Number(node.getAttribute('font-size'))||2;
+   if(b.w>pageRight-pageLeft){node.setAttribute('textLength',(pageRight-pageLeft).toFixed(3));node.setAttribute('lengthAdjust','spacingAndGlyphs');b=measure(node);}
+   if(b.x<pageLeft||b.right>pageRight||b.y<pageTop||b.bottom>pageBottom){
+     const dx=b.x<pageLeft?pageLeft-b.x:b.right>pageRight?pageRight-b.right:0;
+     const dy=b.y<pageTop?pageTop-b.y:b.bottom>pageBottom?pageBottom-b.bottom:0;
+     node.setAttribute('x',(Number(node.getAttribute('x'))+dx).toFixed(3));
+     node.setAttribute('y',(Number(node.getAttribute('y'))+dy).toFixed(3));
+     b=measure(node);
+   }
+   if(b){node.dataset.fieldX=b.x.toFixed(3);node.dataset.fieldY=b.y.toFixed(3);node.dataset.fieldW=b.w.toFixed(3);node.dataset.fieldH=b.h.toFixed(3);}
+ });
+ // Corta todas as linhas — horizontais, verticais e diagonais — nos campos
+ // próprios dos textos, usando o mesmo algoritmo geométrico para qualquer direção.
  const lineNodes=[...svgNode.querySelectorAll('line')];
  lineNodes.forEach(lineNode=>{
-   const x1=Number(lineNode.getAttribute('x1')),y1=Number(lineNode.getAttribute('y1')),x2=Number(lineNode.getAttribute('x2')),y2=Number(lineNode.getAttribute('y2'));
-   const dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy;if(len2<.0001)return;
-   // Tratamento dedicado de linhas verticais: testa a coluna X e corta os intervalos Y.
-   if(Math.abs(dx)<.001){
-     const cuts=[];
-     textNodes.forEach(node=>{
-       const b=getBox(node);if(!b)return;
-       if(x1>=b.x-.01&&x1<=b.right+.01){
-         const a=Math.max(Math.min(y1,y2),b.y),z=Math.min(Math.max(y1,y2),b.bottom);
-         if(z>a)cuts.push([a,z]);
-       }
-     });
-     if(cuts.length){
-       cuts.sort((a,b)=>a[0]-b[0]);const merged=[];
-       cuts.forEach(v=>{const last=merged[merged.length-1];if(last&&v[0]<=last[1]+.25)last[1]=Math.max(last[1],v[1]);else merged.push(v.slice());});
-       const low=Math.min(y1,y2),high=Math.max(y1,y2),pieces=[];let cursor=low;
-       merged.forEach(v=>{if(v[0]>cursor+.3)pieces.push([cursor,v[0]]);cursor=Math.max(cursor,v[1]);});
-       if(high>cursor+.3)pieces.push([cursor,high]);
-       const parent=lineNode.parentNode,sign=y2>=y1?1:-1;
-       pieces.forEach(v=>{const node=lineNode.cloneNode();const a=sign>0?v[0]:v[1],b=sign>0?v[1]:v[0];node.setAttribute('y1',a.toFixed(3));node.setAttribute('y2',b.toFixed(3));parent.insertBefore(node,lineNode);});
-       parent.removeChild(lineNode);return;
-     }
-   }
+   const x1=Number(lineNode.getAttribute('x1')),y1=Number(lineNode.getAttribute('y1'));
+   const x2=Number(lineNode.getAttribute('x2')),y2=Number(lineNode.getAttribute('y2'));
+   const dx=x2-x1,dy=y2-y1;
+   if(Math.abs(dx)+Math.abs(dy)<.0001)return;
    const intervals=[];
    textNodes.forEach(node=>{
-     const b=getBox(node);if(!b)return;
+     const b=measure(node);if(!b)return;
      let t0=0,t1=1;
-     const clip=(p,q)=>{if(Math.abs(p)<1e-8)return q>=0;const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r;}else{if(r<t0)return false;if(r<t1)t1=r;}return true;};
-     if(clip(-dx,x1-b.x)&&clip(dx,b.right-x1)&&clip(-dy,y1-b.y)&&clip(dy,b.bottom-y1)&&t1>t0)intervals.push([Math.max(0,t0),Math.min(1,t1)]);
+     const clip=(p,q)=>{
+       if(Math.abs(p)<1e-9)return q>=0;
+       const r=q/p;
+       if(p<0){if(r>t1)return false;if(r>t0)t0=r;}
+       else{if(r<t0)return false;if(r<t1)t1=r;}
+       return true;
+     };
+     if(clip(-dx,x1-(b.x-gap))&&clip(dx,(b.right+gap)-x1)&&clip(-dy,y1-(b.y-gap))&&clip(dy,(b.bottom+gap)-y1)&&t1-t0>1e-5){
+       intervals.push([Math.max(0,t0),Math.min(1,t1)]);
+     }
    });
    if(!intervals.length)return;
-   intervals.sort((a,b)=>a[0]-b[0]);const merged=[];
-   intervals.forEach(v=>{const last=merged[merged.length-1];if(last&&v[0]<=last[1]+.001)last[1]=Math.max(last[1],v[1]);else merged.push(v.slice());});
-   const pieces=[];let cursor=0;merged.forEach(v=>{if(v[0]-cursor>0.004)pieces.push([cursor,v[0]]);cursor=Math.max(cursor,v[1]);});if(1-cursor>0.004)pieces.push([cursor,1]);
+   intervals.sort((a,b)=>a[0]-b[0]);
+   const merged=[];
+   intervals.forEach(v=>{const last=merged[merged.length-1];if(last&&v[0]<=last[1]+.0005)last[1]=Math.max(last[1],v[1]);else merged.push(v.slice());});
+   const pieces=[];let cursor=0;
+   merged.forEach(v=>{if(v[0]-cursor>1e-4)pieces.push([cursor,v[0]]);cursor=Math.max(cursor,v[1]);});
+   if(1-cursor>1e-4)pieces.push([cursor,1]);
    const parent=lineNode.parentNode;
-   pieces.forEach(v=>{const node=lineNode.cloneNode();node.setAttribute('x1',(x1+dx*v[0]).toFixed(3));node.setAttribute('y1',(y1+dy*v[0]).toFixed(3));node.setAttribute('x2',(x1+dx*v[1]).toFixed(3));node.setAttribute('y2',(y1+dy*v[1]).toFixed(3));parent.insertBefore(node,lineNode);});
+   pieces.forEach(v=>{
+     const node=lineNode.cloneNode();
+     node.setAttribute('x1',(x1+dx*v[0]).toFixed(3));node.setAttribute('y1',(y1+dy*v[0]).toFixed(3));
+     node.setAttribute('x2',(x1+dx*v[1]).toFixed(3));node.setAttribute('y2',(y1+dy*v[1]).toFixed(3));
+     parent.insertBefore(node,lineNode);
+   });
    parent.removeChild(lineNode);
  });
- // Textos que invadem a margem útil são reduzidos sem alterar o conteúdo.
- textNodes.forEach(node=>{
-   try{
-     const b=node.getBBox(),left=x+1,right=W-margin-1;
-     let allowed=b.width;
-     if(b.x<left)allowed-=left-b.x;
-     if(b.x+b.width>right)allowed-=b.x+b.width-right;
-     if(allowed>1&&allowed<b.width){node.setAttribute('textLength',allowed.toFixed(2));node.setAttribute('lengthAdjust','spacingAndGlyphs');}
-   }catch(e){}
- });
+
 }
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const wordSets={tarefas:['Tarefa importante','Tarefa urgente','Tarefa concluída','Próxima tarefa','Lembrete'],habitos:['Beber água','Ler','Caminhar','Estudar','Descansar','Organizar'],estudo:['Ler matéria','Fazer apontamentos','Rever conteúdos','Resolver exercícios','Preparar avaliação'],objetivos:['Objetivo principal','Pequeno passo','Prazo','Progresso','Próxima ação'],bemestar:['Beber água','Fazer uma pausa','Dormir bem','Movimentar o corpo','Tempo pessoal'],compras:['Frutas e legumes','Alimentos','Produtos de higiene','Material escolar','Outros'],projetos:['Ideia','Objetivo','Etapas','Prazo','Notas']};
