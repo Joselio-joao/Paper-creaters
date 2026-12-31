@@ -417,33 +417,61 @@ function render(){
  tx(W-margin,H-margin+1,'CRIAR · ORGANIZAR · REALIZAR',1.8,muted,400,'end','Arial, sans-serif',.2);
  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+safe(title)+'"><defs><clipPath id="printSafe"><rect x="'+x+'" y="'+top+'" width="'+inner+'" height="'+(H-margin-top)+'"/></clipPath></defs><rect width="'+W+'" height="'+H+'" fill="#fff"/><g clip-path="url(#printSafe)">'+a.join('')+'</g></svg>';
  $('svgStage').innerHTML=svg;
- // Ajuste automático: textos na mesma linha não podem sobrepor-se.
+ // REGRA GLOBAL DE COLISÃO: letras, textos e linhas nunca podem ocupar a mesma área.
  const svgNode=$('svgStage').querySelector('svg');
  const textNodes=[...svgNode.querySelectorAll('text[data-word-index]')];
- textNodes.forEach(node=>{try{const box=node.getBBox(),max=Number(node.dataset.maxWidth)||inner;if(box.width>max){node.setAttribute('textLength',max.toFixed(2));node.setAttribute('lengthAdjust','spacingAndGlyphs');}}catch(e){}});
- const rows=[];
- textNodes.forEach(node=>{const y=Number(node.getAttribute('y'));let row=rows.find(r=>Math.abs(r.y-y)<1.15);if(!row){row={y,nodes:[]};rows.push(row);}row.nodes.push(node);});
- rows.forEach(row=>{const ordered=row.nodes.map(node=>({node,box:node.getBBox()})).sort((a,b)=>a.box.x-b.box.x);for(let i=0;i<ordered.length;i++){const item=ordered[i],next=ordered[i+1];if(!next)continue;const gap=next.box.x-item.box.x;if(item.box.width>gap-0.8){const allowed=Math.max(1.1,gap-1.2);item.node.setAttribute('textLength',allowed.toFixed(2));item.node.setAttribute('lengthAdjust','spacingAndGlyphs');}}});
- // Limites horizontais e verticais: linhas nunca atravessam texto.
+ const pad=0.9,eps=.15;
+ const getBox=node=>{try{const b=node.getBBox();return{x:b.x-pad,y:b.y-pad,w:b.width+2*pad,h:b.height+2*pad,right:b.x+b.width+pad,bottom:b.y+b.height+pad};}catch(e){return null;}};
+ const overlaps=(a,b)=>a&&b&&a.x<b.right-eps&&a.right>b.x+eps&&a.y<b.bottom-eps&&a.bottom>b.y+eps;
+ // Primeiro, limita cada texto à largura física da sua área imprimível.
+ textNodes.forEach(node=>{const b=getBox(node);if(!b)return;const left=x+1,right=W-margin-1;let allowed=b.w;if(b.x<left)allowed-=left-b.x;if(b.right>right)allowed-=b.right-right;if(allowed>1&&allowed<b.w){node.setAttribute('textLength',Math.max(1,allowed-2*pad).toFixed(2));node.setAttribute('lengthAdjust','spacingAndGlyphs');}});
+ // Textos que se cruzam são compactados ou reposicionados dentro da área útil.
+ for(let pass=0;pass<4;pass++){
+   let changed=false;
+   for(let i=0;i<textNodes.length;i++)for(let j=i+1;j<textNodes.length;j++){
+     const aNode=textNodes[i],bNode=textNodes[j],aBox=getBox(aNode),bBox=getBox(bNode);
+     if(!overlaps(aBox,bBox))continue;
+     const sameBand=Math.min(aBox.bottom,bBox.bottom)-Math.max(aBox.y,bBox.y)>0;
+     const sameRow=Math.abs(Number(aNode.getAttribute('y'))-Number(bNode.getAttribute('y')))<Math.max(1.5,Math.min(aBox.h,bBox.h)*.45);
+     if(sameBand&&sameRow){
+       const aCenter=aBox.x+aBox.w/2,bCenter=bBox.x+bBox.w/2;
+       const leftNode=aCenter<=bCenter?aNode:bNode,rightNode=leftNode===aNode?bNode:aNode;
+       const lb=getBox(leftNode),rb=getBox(rightNode),gap=rb.x-lb.right;
+       if(gap>=-0.1){
+         const target=leftNode,available=Math.max(1,rb.x-lb.x-2*pad);
+         target.setAttribute('textLength',available.toFixed(2));target.setAttribute('lengthAdjust','spacingAndGlyphs');changed=true;
+       }else{
+         const target=bNode,fs=Number(target.getAttribute('font-size'))||2;
+         target.setAttribute('font-size',Math.max(.8,fs*.72).toFixed(2));changed=true;
+       }
+     }else{
+       const target=bNode,fs=Number(target.getAttribute('font-size'))||2,oldY=Number(target.getAttribute('y'));
+       const down=aBox.bottom+1.2,up=aBox.y-1.2;
+       if(down+ bBox.h<=H-margin-1){target.setAttribute('y',down.toFixed(2));changed=true;}
+       else if(up>=top+1){target.setAttribute('y',(up+bBox.h).toFixed(2));changed=true;}
+       else{target.setAttribute('font-size',Math.max(.8,fs*.68).toFixed(2));changed=true;}
+     }
+   }
+   if(!changed)break;
+ }
+ // Recorta cada segmento de linha (horizontal, vertical ou diagonal) nas caixas de proteção das letras.
  const lineNodes=[...svgNode.querySelectorAll('line')];
  lineNodes.forEach(lineNode=>{
-   const x1=Number(lineNode.getAttribute('x1')),x2=Number(lineNode.getAttribute('x2')),y1=Number(lineNode.getAttribute('y1')),y2=Number(lineNode.getAttribute('y2'));
-   const horizontal=Math.abs(y2-y1)<.01,vertical=Math.abs(x2-x1)<.01;
-   if(!horizontal&&!vertical)return;
-   const lo=horizontal?Math.min(x1,x2):Math.min(y1,y2),hi=horizontal?Math.max(x1,x2):Math.max(y1,y2),fixed=horizontal?y1:x1,cuts=[];
-   textNodes.forEach(textNode=>{
-     let b;try{b=textNode.getBBox();}catch(e){return;}
-     const crosses=horizontal?(fixed>=b.y-.65&&fixed<=b.y+b.height+.65):(fixed>=b.x-.65&&fixed<=b.x+b.width+.65);
-     if(!crosses)return;
-     const a=Math.max(lo,(horizontal?b.x:b.y)-1.05),z=Math.min(hi,(horizontal?b.x+b.width:b.y+b.height)+1.05);
-     if(z>a)cuts.push([a,z]);
+   const x1=Number(lineNode.getAttribute('x1')),y1=Number(lineNode.getAttribute('y1')),x2=Number(lineNode.getAttribute('x2')),y2=Number(lineNode.getAttribute('y2'));
+   const dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy;if(len2<.0001)return;
+   const intervals=[];
+   textNodes.forEach(node=>{
+     const b=getBox(node);if(!b)return;
+     let t0=0,t1=1;
+     const clip=(p,q)=>{if(Math.abs(p)<1e-8)return q>=0;const r=q/p;if(p<0){if(r>t1)return false;if(r>t0)t0=r;}else{if(r<t0)return false;if(r<t1)t1=r;}return true;};
+     if(clip(-dx,x1-b.x)&&clip(dx,b.right-x1)&&clip(-dy,y1-b.y)&&clip(dy,b.bottom-y1)&&t1>t0)intervals.push([Math.max(0,t0),Math.min(1,t1)]);
    });
-   if(!cuts.length)return;
-   cuts.sort((a,b)=>a[0]-b[0]);const merged=[];
-   cuts.forEach(cut=>{const last=merged[merged.length-1];if(last&&cut[0]<=last[1]+.2)last[1]=Math.max(last[1],cut[1]);else merged.push(cut.slice());});
-   const pieces=[];let cursor=lo;merged.forEach(cut=>{if(cut[0]>cursor+.35)pieces.push([cursor,cut[0]]);cursor=Math.max(cursor,cut[1]);});if(cursor<hi-.35)pieces.push([cursor,hi]);
+   if(!intervals.length)return;
+   intervals.sort((a,b)=>a[0]-b[0]);const merged=[];
+   intervals.forEach(v=>{const last=merged[merged.length-1];if(last&&v[0]<=last[1]+.001)last[1]=Math.max(last[1],v[1]);else merged.push(v.slice());});
+   const pieces=[];let cursor=0;merged.forEach(v=>{if(v[0]-cursor>0.004)pieces.push([cursor,v[0]]);cursor=Math.max(cursor,v[1]);});if(1-cursor>0.004)pieces.push([cursor,1]);
    const parent=lineNode.parentNode;
-   pieces.forEach(piece=>{const replacement=lineNode.cloneNode();if(horizontal){replacement.setAttribute('x1',piece[0]);replacement.setAttribute('x2',piece[1]);}else{replacement.setAttribute('y1',piece[0]);replacement.setAttribute('y2',piece[1]);}parent.insertBefore(replacement,lineNode);});
+   pieces.forEach(v=>{const node=lineNode.cloneNode();node.setAttribute('x1',(x1+dx*v[0]).toFixed(3));node.setAttribute('y1',(y1+dy*v[0]).toFixed(3));node.setAttribute('x2',(x1+dx*v[1]).toFixed(3));node.setAttribute('y2',(y1+dy*v[1]).toFixed(3));parent.insertBefore(node,lineNode);});
    parent.removeChild(lineNode);
  });
  // Textos que invadem a margem útil são reduzidos sem alterar o conteúdo.
