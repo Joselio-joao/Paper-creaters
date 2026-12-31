@@ -428,21 +428,22 @@ function render(){
  const lineNodes=[...svgNode.querySelectorAll('line')];
  lineNodes.forEach(lineNode=>{
    const x1=Number(lineNode.getAttribute('x1')),x2=Number(lineNode.getAttribute('x2')),y1=Number(lineNode.getAttribute('y1')),y2=Number(lineNode.getAttribute('y2'));
-   if(Math.abs(y2-y1)>.01)return;
-   const y=y1,lo=Math.min(x1,x2),hi=Math.max(x1,x2),cuts=[];
+   const horizontal=Math.abs(y2-y1)<.01,vertical=Math.abs(x2-x1)<.01;
+   if(!horizontal&&!vertical)return;
+   const lo=horizontal?Math.min(x1,x2):Math.min(y1,y2),hi=horizontal?Math.max(x1,x2):Math.max(y1,y2),fixed=horizontal?y1:x1,cuts=[];
    textNodes.forEach(textNode=>{
      let b;try{b=textNode.getBBox();}catch(e){return;}
-     if(y>=b.y-0.65&&y<=b.y+b.height+0.65){
-       const a=Math.max(lo,b.x-1.05),z=Math.min(hi,b.x+b.width+1.05);
-       if(z>a)cuts.push([a,z]);
-     }
+     const crosses=horizontal?(fixed>=b.y-.65&&fixed<=b.y+b.height+.65):(fixed>=b.x-.65&&fixed<=b.x+b.width+.65);
+     if(!crosses)return;
+     const a=Math.max(lo,(horizontal?b.x:b.y)-1.05),z=Math.min(hi,(horizontal?b.x+b.width:b.y+b.height)+1.05);
+     if(z>a)cuts.push([a,z]);
    });
    if(!cuts.length)return;
    cuts.sort((a,b)=>a[0]-b[0]);const merged=[];
    cuts.forEach(cut=>{const last=merged[merged.length-1];if(last&&cut[0]<=last[1]+.2)last[1]=Math.max(last[1],cut[1]);else merged.push(cut.slice());});
    const pieces=[];let cursor=lo;merged.forEach(cut=>{if(cut[0]>cursor+.35)pieces.push([cursor,cut[0]]);cursor=Math.max(cursor,cut[1]);});if(cursor<hi-.35)pieces.push([cursor,hi]);
    const parent=lineNode.parentNode;
-   pieces.forEach(piece=>{const replacement=lineNode.cloneNode();replacement.setAttribute('x1',piece[0]);replacement.setAttribute('x2',piece[1]);parent.insertBefore(replacement,lineNode);});
+   pieces.forEach(piece=>{const replacement=lineNode.cloneNode();if(horizontal){replacement.setAttribute('x1',piece[0]);replacement.setAttribute('x2',piece[1]);}else{replacement.setAttribute('y1',piece[0]);replacement.setAttribute('y2',piece[1]);}parent.insertBefore(replacement,lineNode);});
    parent.removeChild(lineNode);
  });
  // Textos que invadem a margem útil são reduzidos sem alterar o conteúdo.
