@@ -459,6 +459,27 @@ function render(){
  lineNodes.forEach(lineNode=>{
    const x1=Number(lineNode.getAttribute('x1')),y1=Number(lineNode.getAttribute('y1')),x2=Number(lineNode.getAttribute('x2')),y2=Number(lineNode.getAttribute('y2'));
    const dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy;if(len2<.0001)return;
+   // Tratamento dedicado de linhas verticais: testa a coluna X e corta os intervalos Y.
+   if(Math.abs(dx)<.001){
+     const cuts=[];
+     textNodes.forEach(node=>{
+       const b=getBox(node);if(!b)return;
+       if(x1>=b.x-.01&&x1<=b.right+.01){
+         const a=Math.max(Math.min(y1,y2),b.y),z=Math.min(Math.max(y1,y2),b.bottom);
+         if(z>a)cuts.push([a,z]);
+       }
+     });
+     if(cuts.length){
+       cuts.sort((a,b)=>a[0]-b[0]);const merged=[];
+       cuts.forEach(v=>{const last=merged[merged.length-1];if(last&&v[0]<=last[1]+.25)last[1]=Math.max(last[1],v[1]);else merged.push(v.slice());});
+       const low=Math.min(y1,y2),high=Math.max(y1,y2),pieces=[];let cursor=low;
+       merged.forEach(v=>{if(v[0]>cursor+.3)pieces.push([cursor,v[0]]);cursor=Math.max(cursor,v[1]);});
+       if(high>cursor+.3)pieces.push([cursor,high]);
+       const parent=lineNode.parentNode,sign=y2>=y1?1:-1;
+       pieces.forEach(v=>{const node=lineNode.cloneNode();const a=sign>0?v[0]:v[1],b=sign>0?v[1]:v[0];node.setAttribute('y1',a.toFixed(3));node.setAttribute('y2',b.toFixed(3));parent.insertBefore(node,lineNode);});
+       parent.removeChild(lineNode);return;
+     }
+   }
    const intervals=[];
    textNodes.forEach(node=>{
      const b=getBox(node);if(!b)return;
